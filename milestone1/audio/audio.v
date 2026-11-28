@@ -8,6 +8,7 @@ module audio (
 	CLOCK_50,
 	KEY,
 	drum_trigger,
+	key_on,
 
 	AUD_ADCDAT,
 
@@ -42,6 +43,7 @@ input		[2:0]	wave_selector;
 input   [119:0] multi_f;
 input				AUD_ADCDAT;
 input [2:0] drum_trigger;
+input [11:0] key_on;
 
 // Bidirectionals
 inout				AUD_BCLK;
@@ -154,18 +156,18 @@ end
 //waveform generator
 wire signed [15:0] raw_wave [0:11];
 wire signed [15:0] wave_out [0:11];
-	wave_generator W0(phase[0], wave_selector, raw_wave[0]);
-	wave_generator W1(phase[1], wave_selector, raw_wave[1]);
-	wave_generator W2(phase[2], wave_selector, raw_wave[2]);
-	wave_generator W3(phase[3], wave_selector, raw_wave[3]);
-	wave_generator W4(phase[4], wave_selector, raw_wave[4]);
-	wave_generator W5(phase[5], wave_selector, raw_wave[5]);
-	wave_generator W6(phase[6], wave_selector, raw_wave[6]);
-	wave_generator W7(phase[7], wave_selector, raw_wave[7]);
-	wave_generator W8(phase[8], wave_selector, raw_wave[8]);
-	wave_generator W9(phase[9], wave_selector, raw_wave[9]);
-	wave_generator W10(phase[10], wave_selector, raw_wave[10]);
-	wave_generator W11(phase[11], wave_selector, raw_wave[11]);
+   wave_generator W0(CLOCK_50, reset, sample_tick, key_on[0], phase[0], wave_selector, raw_wave[0]);
+	wave_generator W1 (CLOCK_50, reset, sample_tick, key_on[1], phase[1], wave_selector, raw_wave[1]);
+	wave_generator W2 (CLOCK_50, reset, sample_tick, key_on[2], phase[2], wave_selector, raw_wave[2]);
+	wave_generator W3 (CLOCK_50, reset, sample_tick, key_on[3], phase[3], wave_selector, raw_wave[3]);
+	wave_generator W4 (CLOCK_50, reset, sample_tick, key_on[4], phase[4], wave_selector, raw_wave[4]);
+	wave_generator W5 (CLOCK_50, reset, sample_tick, key_on[5], phase[5], wave_selector, raw_wave[5]);
+	wave_generator W6 (CLOCK_50, reset, sample_tick, key_on[6], phase[6], wave_selector, raw_wave[6]);
+	wave_generator W7 (CLOCK_50, reset, sample_tick, key_on[7], phase[7], wave_selector, raw_wave[7]);
+	wave_generator W8 (CLOCK_50, reset, sample_tick, key_on[8], phase[8], wave_selector, raw_wave[8]);
+	wave_generator W9 (CLOCK_50, reset, sample_tick, key_on[9], phase[9], wave_selector, raw_wave[9]);
+	wave_generator W10 (CLOCK_50, reset, sample_tick, key_on[10], phase[10], wave_selector, raw_wave[10]);
+	wave_generator W11 (CLOCK_50, reset, sample_tick, key_on[11], phase[11], wave_selector, raw_wave[11]);
 
 	assign wave_out[0]  = (freq[0]  == 10'd0) ? 16'sd0 : raw_wave[0];
 	assign wave_out[1]  = (freq[1]  == 10'd0) ? 16'sd0 : raw_wave[1];

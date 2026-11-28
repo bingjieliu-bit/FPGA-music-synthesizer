@@ -59,6 +59,7 @@ audio A0(
 	CLOCK_50,
 	KEY,
 	drum_trigger,
+	active_note,
 
 	AUD_ADCDAT,
 
@@ -84,6 +85,8 @@ vga_demo V0(
     KEY[0],
     active_note,
     SW[2:0],
+	 SW[4:3],
+	 drum_trigger,
 
    VGA_R,
  VGA_G,

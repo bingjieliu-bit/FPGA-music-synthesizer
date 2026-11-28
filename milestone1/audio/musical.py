@@ -1,20 +1,35 @@
+
 import math
 
+# =========================================================
+# Configuration
+# =========================================================
 TABLE_SIZE = 1024
-MAX_AMPLITUDE = 30000
+MAX_WAVE = 30000
+MAX_ENV = 32767
 
-# Harmonic weights for each synthetic timbre
+# =========================================================
+# Harmonic content for the waveform LUTs
+# Each value represents the amplitude of a harmonic.
+# Harmonic 1 = fundamental, 2 = 2x frequency, etc.
+# =========================================================
 piano_harmonics = [
-    1.00, 0.80, 0.55, 0.38, 0.28, 0.20,
-    0.14, 0.10, 0.07, 0.05, 0.035, 0.025
+    1.00, 0.65, 0.40, 0.25,
+    0.16, 0.10, 0.06, 0.03
 ]
 
 guitar_harmonics = [
-    1.00, 0.35, 0.65, 0.25, 0.40, 0.15, 0.22, 0.08
+    1.00, 0.50, 0.25, 0.12,
+    0.08, 0.04, 0.02
 ]
 
 
-def generate_table(harmonics, filename):
+# =========================================================
+# Generate waveform LUT
+# Output: signed 16-bit two's-complement hexadecimal
+# =========================================================
+def generate_waveform(harmonics, filename):
+
     samples = []
 
     for n in range(TABLE_SIZE):
@@ -22,56 +37,89 @@ def generate_table(harmonics, filename):
 
         for k, amplitude in enumerate(harmonics, start=1):
             value += amplitude * math.sin(
-                2 * math.pi * k * n / TABLE_SIZE
+                2.0 * math.pi * k * n / TABLE_SIZE
             )
 
         samples.append(value)
 
-    # Normalize
+    # Normalize waveform peak
     peak = max(abs(x) for x in samples)
 
     with open(filename, "w") as f:
         for sample in samples:
-            scaled = round(sample / peak * MAX_AMPLITUDE)
+
+            scaled = round(sample / peak * MAX_WAVE)
 
             # Signed 16-bit two's complement
             hex_value = scaled & 0xFFFF
+
             f.write(f"{hex_value:04X}\n")
 
-    print(f"{filename} generated!")
+    print(f"Generated {filename}")
 
-def generate_envelope(filename):
-    envelope = []
 
-    attack = 0.08
-    decay = 0.25
-    sustain = 0.45
-
-    for n in range(TABLE_SIZE):
-        t = n / (TABLE_SIZE - 1)
-
-        if t < attack:
-            value = t / attack
-
-        elif t < attack + decay:
-            decay_progress = (t - attack) / decay
-            value = 1.0 - decay_progress * (1.0 - sustain)
-
-        else:
-            value = sustain
-
-        envelope.append(round(value * 255))
+# =========================================================
+# Piano envelope
+# Fast attack -> decay -> sustain
+# =========================================================
+def generate_piano_envelope(filename):
 
     with open(filename, "w") as f:
-        for value in envelope:
-            f.write(f"{value:02X}\n")
 
-    print(f"{filename} generated!")
+        for i in range(TABLE_SIZE):
+
+            t = i / (TABLE_SIZE - 1)
+
+            # Attack: 0 -> 100% in first 3% of note
+            if t < 0.03:
+                volume = t / 0.03
+
+            # Decay: fall toward sustain level
+            else:
+                volume = 0.35 + 0.65 * math.exp(
+                    -(t - 0.03) * 5.0
+                )
+
+            volume = max(0.0, min(1.0, volume))
+
+            env_value = round(volume * MAX_ENV)
+
+            f.write(f"{env_value:04X}\n")
+
+    print(f"Generated {filename}")
 
 
-generate_table(piano_harmonics, "piano1024.hex")
-generate_table(guitar_harmonics, "guitar1024.hex")
+# =========================================================
+# Guitar envelope
+# Sharp pluck -> continuous exponential decay
+# =========================================================
+def generate_guitar_envelope(filename):
 
-generate_envelope("envelope1024.hex")
+    with open(filename, "w") as f:
 
-print("All LUT files are ready.")
+        for i in range(TABLE_SIZE):
+
+            t = i / (TABLE_SIZE - 1)
+
+            # Plucked-string style decay
+            volume = math.exp(-5.0 * t)
+
+            volume = max(0.0, min(1.0, volume))
+
+            env_value = round(volume * MAX_ENV)
+
+            f.write(f"{env_value:04X}\n")
+
+    print(f"Generated {filename}")
+
+
+# =========================================================
+# Generate all four LUTs
+# =========================================================
+generate_waveform(piano_harmonics, "piano1024.hex")
+generate_waveform(guitar_harmonics, "guitar1024.hex")
+
+generate_piano_envelope("piano_env.hex")
+generate_guitar_envelope("guitar_env.hex")
+
+print("All four LUT files generated successfully!")

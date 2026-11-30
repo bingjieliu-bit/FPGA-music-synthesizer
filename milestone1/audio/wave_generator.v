@@ -16,14 +16,14 @@ module wave_generator(clk, reset, sample_tick, key_on, phase, wave_selector,wave
 	wire signed [15:0] triangle_wave;
 	wire signed [15:0] saw_wave;
 	wire signed [15:0] piano_wave;
-	//wire signed [15:0] guitar_wave;
+	wire signed [15:0] guitar_wave;
 	
 	sine_generator G0(phase, sine_wave);
 	square_generator G1(phase, square_wave);
 	triangle_generator G2(phase, triangle_wave);
 	sawtooth_generator G3(phase, saw_wave);
 	piano_generator G4(clk, reset, sample_tick, key_on, phase,piano_wave);
-	//guitar_generator G5(clk, reset, sample_tick, key_on, phase,guitar_wave);
+	guitar_generator G5(clk, reset, sample_tick, key_on, phase,guitar_wave);
 	
 	always @(*)
 		begin
@@ -34,7 +34,7 @@ module wave_generator(clk, reset, sample_tick, key_on, phase, wave_selector,wave
 			3'b011: wave_out = saw_wave;
 			
 			3'b100:wave_out = piano_wave;
-			//3'b101:wave_out=guitar_wave;
+			3'b101:wave_out=guitar_wave;
 			
 			default:wave_out = 16'sd0;
 		endcase
@@ -105,109 +105,137 @@ module piano_generator (
     output wire signed [15:0] piano_wave
 );
 
-    // =====================================================
-    // 1. Piano waveform ROM (1024 samples)
-    // =====================================================
-    reg signed [15:0] piano_rom [0:1023];
+    // =========================================================
+    // 512-SAMPLE PIANO WAVEFORM ROM
+    // =========================================================
+    reg signed [15:0] piano_rom [0:511];
 
-    initial begin
-        $readmemh("piano1024.hex", piano_rom);
-    end
+    initial
+        $readmemh("piano512.hex", piano_rom);
 
-    wire [9:0] wave_address;
-    assign wave_address = phase[31:22];
+    wire [8:0] wave_address = phase[31:23];
 
-    wire signed [15:0] raw_piano_wave;
-    assign raw_piano_wave = piano_rom[wave_address];
+    wire signed [15:0] raw_piano_wave =
+        piano_rom[wave_address];
 
 
-    // =====================================================
-    // 2. Piano envelope ROM (1024 volume values)
-    // =====================================================
-    reg [15:0] piano_env_rom [0:1023];
-
-    initial begin
-        $readmemh("piano_env.hex", piano_env_rom);
-    end
-
-    reg [9:0] envelope_address;
-    wire [15:0] envelope_value;
-
-    assign envelope_value = piano_env_rom[envelope_address];
-
-
-    // =====================================================
-    // 3. Note age counter
-    //    48 audio samples = 1 ms at 48 kHz
-    // =====================================================
-    reg [5:0] ms_divider;
-
+    // =========================================================
+    // KEY PRESS DETECTION
+    // =========================================================
     reg key_on_d;
+
     wire key_pressed = key_on & ~key_on_d;
 
     always @(posedge clk or posedge reset) begin
-        if (reset) begin
+        if (reset)
             key_on_d <= 1'b0;
-        end
-        else begin
+        else
             key_on_d <= key_on;
-        end
     end
 
+
+    // =========================================================
+    // ENVELOPE COUNTERS
+    // =========================================================
+    reg [5:0] ms_divider;
+    reg [11:0] note_age;
+
+    reg [7:0] envelope;
+
+    // 48 sample ticks = 1 ms (assuming 48 kHz sample rate)
     always @(posedge clk or posedge reset) begin
         if (reset) begin
-            envelope_address <= 10'd0;
-            ms_divider      <= 6'd0;
+            ms_divider <= 0;
+            note_age   <= 0;
+            envelope   <= 8'd255;
         end
 
         else if (sample_tick) begin
 
-            // New note: restart envelope
+            // Restart envelope on new key press
             if (key_pressed) begin
-                envelope_address <= 10'd0;
-                ms_divider      <= 6'd0;
+                ms_divider <= 0;
+                note_age   <= 0;
+                envelope   <= 8'd255;
             end
 
-            // Key released: stop sound and reset envelope
+            // Key released
             else if (!key_on) begin
-                envelope_address <= 10'd0;
-                ms_divider      <= 6'd0;
+                ms_divider <= 0;
+                note_age   <= 0;
+                envelope   <= 0;
             end
 
-            // Key held: advance envelope every 1 ms
-            else if (ms_divider == 6'd47) begin
-                ms_divider <= 6'd0;
+            // Count milliseconds
+            else if (ms_divider == 47) begin
+                ms_divider <= 0;
 
-                if (envelope_address < 10'd1023)
-                    envelope_address <= envelope_address + 10'd1;
+                if (note_age < 12'd3000)
+                    note_age <= note_age + 1'b1;
+
+                // ---------------------------------------------
+                // STAGE 1: FAST INITIAL DECAY
+                // 0 - 40 ms
+                // ---------------------------------------------
+                if (note_age < 40) begin
+                    if (envelope > 3)
+                        envelope <= envelope - 3;
+                    else
+                        envelope <= 0;
+                end
+
+                // ---------------------------------------------
+                // STAGE 2: MEDIUM DECAY
+                // 40 - 250 ms
+                // ---------------------------------------------
+                else if (note_age < 250) begin
+                    if ((note_age[0] == 1'b0) && (envelope > 0))
+                        envelope <= envelope - 1'b1;
+                end
+
+                // ---------------------------------------------
+                // STAGE 3: SLOW DECAY
+                // 250 - 1500 ms
+                // ---------------------------------------------
+                else if (note_age < 1500) begin
+                    if (note_age[3:0] == 4'd0) begin
+                        if (envelope > 0)
+                            envelope <= envelope - 1'b1;
+                    end
+                end
+
+                // ---------------------------------------------
+                // STAGE 4: LONG TAIL
+                // 1500 - 3000 ms
+                // ---------------------------------------------
+                else begin
+                    if (note_age[5:0] == 6'd0) begin
+                        if (envelope > 0)
+                            envelope <= envelope - 1'b1;
+                    end
+                end
             end
 
             else begin
-                ms_divider <= ms_divider + 6'd1;
+                ms_divider <= ms_divider + 1'b1;
             end
         end
     end
 
 
-    // =====================================================
-    // 4. Multiply waveform by envelope
-    // =====================================================
-    wire signed [31:0] multiplied_wave;
+    // =========================================================
+    // APPLY ENVELOPE
+    // =========================================================
+    wire signed [24:0] multiplied_wave;
 
     assign multiplied_wave =
-        raw_piano_wave * $signed({1'b0, envelope_value});
+        raw_piano_wave * $signed({1'b0, envelope});
 
-
-    // =====================================================
-    // 5. Final piano output
-    // =====================================================
-    assign piano_wave = key_on ?
-                       multiplied_wave >>> 15 :
-                       16'sd0;
+    assign piano_wave =
+        key_on ? (multiplied_wave >>> 8) : 16'sd0;
 
 endmodule
 
-/*
 module guitar_generator (
     input  wire        clk,
     input  wire        reset,
@@ -217,102 +245,144 @@ module guitar_generator (
     output wire signed [15:0] guitar_wave
 );
 
-    // =====================================================
-    // 1. Guitar waveform ROM
-    // =====================================================
-    reg signed [15:0] guitar_rom [0:1023];
+    // =========================================================
+    // 512-SAMPLE GUITAR WAVEFORM ROM
+    // =========================================================
+    reg signed [15:0] guitar_rom [0:511];
 
-    initial begin
-        $readmemh("guitar1024.hex", guitar_rom);
-    end
+    initial
+        $readmemh("guitar512.hex", guitar_rom);
 
-    wire [9:0] wave_address;
-    assign wave_address = phase[31:22];
+    wire [8:0] wave_address = phase[31:23];
 
-    wire signed [15:0] raw_guitar_wave;
-    assign raw_guitar_wave = guitar_rom[wave_address];
+    wire signed [15:0] raw_guitar_wave =
+        guitar_rom[wave_address];
 
 
-    // =====================================================
-    // 2. Guitar envelope ROM
-    // =====================================================
-    reg [15:0] guitar_env_rom [0:1023];
-
-    initial begin
-        $readmemh("guitar_env.hex", guitar_env_rom);
-    end
-
-    reg [9:0] envelope_address;
-    wire [15:0] envelope_value;
-
-    assign envelope_value = guitar_env_rom[envelope_address];
-
-
-    // =====================================================
-    // 3. Envelope timing and key detection
-    //    48 samples = 1 ms at 48 kHz
-    // =====================================================
-    reg [5:0] ms_divider;
+    // =========================================================
+    // KEY PRESS DETECTION
+    // =========================================================
     reg key_on_d;
 
+    wire key_pressed = key_on & ~key_on_d;
+
     always @(posedge clk or posedge reset) begin
-        if (reset) begin
-            key_on_d        <= 1'b0;
-            envelope_address <= 10'd0;
-            ms_divider      <= 6'd0;
-        end
-        else begin
-            // Detect key state every FPGA clock
+        if (reset)
+            key_on_d <= 1'b0;
+        else
             key_on_d <= key_on;
+    end
 
-            // New key press: restart guitar pluck
-            if (key_on && !key_on_d) begin
-                envelope_address <= 10'd0;
-                ms_divider      <= 6'd0;
+
+    // =========================================================
+    // GUITAR ENVELOPE
+    // =========================================================
+    reg [5:0] ms_divider;
+    reg [11:0] note_age;
+
+    reg [7:0] envelope;
+
+    // 48 sample ticks = 1 ms at 48 kHz
+    always @(posedge clk or posedge reset) begin
+
+        if (reset) begin
+            ms_divider <= 0;
+            note_age   <= 0;
+            envelope   <= 0;
+        end
+
+        else if (sample_tick) begin
+
+            // New pluck: reset envelope
+            if (key_pressed) begin
+                ms_divider <= 0;
+                note_age   <= 0;
+                envelope   <= 8'd255;
             end
 
-            // Key released: silence and reset envelope
+            // Key released
             else if (!key_on) begin
-                envelope_address <= 10'd0;
-                ms_divider      <= 6'd0;
+                ms_divider <= 0;
+                note_age   <= 0;
+                envelope   <= 0;
             end
 
-            // Advance envelope only on audio sample ticks
-            else if (sample_tick) begin
-                if (ms_divider == 6'd47) begin
-                    ms_divider <= 6'd0;
+            // 1 ms timing
+            else if (ms_divider == 47) begin
+                ms_divider <= 0;
 
-                    if (envelope_address < 10'd1023)
-                        envelope_address <= envelope_address + 10'd1;
+                if (note_age < 3000)
+                    note_age <= note_age + 1'b1;
+
+                // ---------------------------------------------
+                // STAGE 1: PLUCK / INITIAL DECAY
+                // 0 - 25 ms
+                // Rapidly reduce amplitude
+                // ---------------------------------------------
+                if (note_age < 25) begin
+                    if (envelope > 4)
+                        envelope <= envelope - 4;
+                    else
+                        envelope <= 0;
                 end
+
+                // ---------------------------------------------
+                // STAGE 2: EARLY DECAY
+                // 25 - 300 ms
+                // Reduce amplitude every 4 ms
+                // ---------------------------------------------
+                else if (note_age < 300) begin
+                    if (note_age[1:0] == 2'b00) begin
+                        if (envelope > 0)
+                            envelope <= envelope - 1'b1;
+                    end
+                end
+
+                // ---------------------------------------------
+                // STAGE 3: SUSTAINING STRING DECAY
+                // 300 - 2000 ms
+                // Reduce amplitude every 16 ms
+                // ---------------------------------------------
+                else if (note_age < 2000) begin
+                    if (note_age[3:0] == 4'b0000) begin
+                        if (envelope > 0)
+                            envelope <= envelope - 1'b1;
+                    end
+                end
+
+                // ---------------------------------------------
+                // STAGE 4: LONG TAIL
+                // 2000 - 3000 ms
+                // Reduce amplitude every 64 ms
+                // ---------------------------------------------
                 else begin
-                    ms_divider <= ms_divider + 6'd1;
+                    if (note_age[5:0] == 6'b000000) begin
+                        if (envelope > 0)
+                            envelope <= envelope - 1'b1;
+                    end
                 end
+
+            end
+
+            else begin
+                ms_divider <= ms_divider + 1'b1;
             end
         end
     end
 
 
-    // =====================================================
-    // 4. Waveform x envelope
-    // =====================================================
-    wire signed [31:0] multiplied_wave;
+    // =========================================================
+    // APPLY GUITAR ENVELOPE
+    // =========================================================
+    wire signed [24:0] multiplied_wave;
 
     assign multiplied_wave =
-        raw_guitar_wave * $signed({1'b0, envelope_value});
+        raw_guitar_wave * $signed({1'b0, envelope});
 
-
-    // =====================================================
-    // 5. Final guitar output
-    // =====================================================
-    assign guitar_wave = key_on ?
-                        multiplied_wave >>> 15 :
-                        16'sd0;
+    assign guitar_wave =
+        key_on ? (multiplied_wave >>> 8) : 16'sd0;
 
 endmodule
-
-*/
-
 	
 module wave_adder (w0,w1,w2,w3,w4,w5,w6,w7,w8,w9,w10,w11,count, final_wave);
 	input signed [15:0] w0,w1,w2,w3,w4,w5,w6,w7,w8,w9,w10,w11;

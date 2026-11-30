@@ -28,6 +28,7 @@ VGA_BLANK_N,
 	wire [119:0] freq_data; // 12 note * 10 bit
 	wire [11:0] active_note;
 	wire [2:0] drum_trigger;
+	wire [2:0] drums_held;
 	input				AUD_ADCDAT;
 
 // Bidirectionals
@@ -53,7 +54,7 @@ output				FPGA_I2C_SCLK;
     output VGA_CLK;
 
 keyboard_to_frequency K0(CLOCK_50, KEY, SW[4:3], PS2_CLK, PS2_DAT,
-					LEDR, HEX0, HEX1, HEX2, HEX3, active_note, freq_data, drum_trigger);
+					LEDR, HEX0, HEX1, HEX2, HEX3, active_note, freq_data, drum_trigger,drums_held);
 audio A0(
 	// Inputs
 	CLOCK_50,
@@ -86,7 +87,7 @@ vga_demo V0(
     active_note,
     SW[2:0],
 	 SW[4:3],
-	 drum_trigger,
+	 drums_held,
 
    VGA_R,
  VGA_G,

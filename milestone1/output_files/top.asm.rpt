@@ -1,6 +1,6 @@
 Assembler report for top
-Sat Nov 28 16:40:57 2026
-Quartus Prime Version 18.1.0 Build 625 09/12/2018 SJ Standard Edition
+Mon Nov 30 01:06:16 2026
+Quartus Prime Version 18.1.0 Build 625 09/12/2018 SJ Lite Edition
 
 
 ---------------------
@@ -10,7 +10,7 @@ Quartus Prime Version 18.1.0 Build 625 09/12/2018 SJ Standard Edition
   2. Assembler Summary
   3. Assembler Settings
   4. Assembler Generated Files
-  5. Assembler Device Options: W:/ece241/FPGA-music-synthesizer/milestone1/output_files/top.sof
+  5. Assembler Device Options: D:/ece241/FPGA-music-synthesizer/milestone1/output_files/top.sof
   6. Assembler Messages
 
 
@@ -37,7 +37,7 @@ refer to the applicable agreement for further details.
 +---------------------------------------------------------------+
 ; Assembler Summary                                             ;
 +-----------------------+---------------------------------------+
-; Assembler Status      ; Successful - Sat Nov 28 16:40:57 2026 ;
+; Assembler Status      ; Successful - Mon Nov 30 01:06:16 2026 ;
 ; Revision Name         ; top                                   ;
 ; Top-level Entity Name ; top                                   ;
 ; Family                ; Cyclone V                             ;
@@ -57,17 +57,17 @@ refer to the applicable agreement for further details.
 +------------------------------------------------------------------+
 ; File Name                                                        ;
 +------------------------------------------------------------------+
-; W:/ece241/FPGA-music-synthesizer/milestone1/output_files/top.sof ;
+; D:/ece241/FPGA-music-synthesizer/milestone1/output_files/top.sof ;
 +------------------------------------------------------------------+
 
 
 +--------------------------------------------------------------------------------------------+
-; Assembler Device Options: W:/ece241/FPGA-music-synthesizer/milestone1/output_files/top.sof ;
+; Assembler Device Options: D:/ece241/FPGA-music-synthesizer/milestone1/output_files/top.sof ;
 +----------------+---------------------------------------------------------------------------+
 ; Option         ; Setting                                                                   ;
 +----------------+---------------------------------------------------------------------------+
-; JTAG usercode  ; 0x07EEDDCF                                                                ;
-; Checksum       ; 0x07EEDDCF                                                                ;
+; JTAG usercode  ; 0x07A9BA90                                                                ;
+; Checksum       ; 0x07A9BA90                                                                ;
 +----------------+---------------------------------------------------------------------------+
 
 
@@ -76,15 +76,15 @@ refer to the applicable agreement for further details.
 +--------------------+
 Info: *******************************************************************
 Info: Running Quartus Prime Assembler
-    Info: Version 18.1.0 Build 625 09/12/2018 SJ Standard Edition
-    Info: Processing started: Sat Nov 28 16:40:21 2026
+    Info: Version 18.1.0 Build 625 09/12/2018 SJ Lite Edition
+    Info: Processing started: Mon Nov 30 01:05:40 2026
 Info: Command: quartus_asm --read_settings_files=off --write_settings_files=off top -c top
 Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
 Info (115030): Assembler is generating device programming files
 Info: Quartus Prime Assembler was successful. 0 errors, 1 warning
-    Info: Peak virtual memory: 5159 megabytes
-    Info: Processing ended: Sat Nov 28 16:40:58 2026
+    Info: Peak virtual memory: 5134 megabytes
+    Info: Processing ended: Mon Nov 30 01:06:17 2026
     Info: Elapsed time: 00:00:37
-    Info: Total CPU time (on all processors): 00:00:24
+    Info: Total CPU time (on all processors): 00:00:28
 
 

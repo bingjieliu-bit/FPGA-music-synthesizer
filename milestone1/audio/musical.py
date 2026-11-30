@@ -1,125 +1,101 @@
-
 import math
 
-# =========================================================
-# Configuration
-# =========================================================
-TABLE_SIZE = 1024
-MAX_WAVE = 30000
-MAX_ENV = 32767
+# ============================================================
+# SETTINGS
+# ============================================================
+TABLE_SIZE = 512
+MAX_AMPLITUDE = 30000
 
-# =========================================================
-# Harmonic content for the waveform LUTs
-# Each value represents the amplitude of a harmonic.
-# Harmonic 1 = fundamental, 2 = 2x frequency, etc.
-# =========================================================
-piano_harmonics = [
-    1.00, 0.65, 0.40, 0.25,
-    0.16, 0.10, 0.06, 0.03
+# ============================================================
+# HARMONIC CONTENT
+# Each entry represents the relative strength of a harmonic.
+# harmonic 1 = fundamental
+# harmonic 2 = 2x frequency
+# harmonic 3 = 3x frequency, etc.
+# ============================================================
+
+PIANO_HARMONICS = [
+    1.00,   # Fundamental
+    0.65,   # 2nd harmonic
+    0.40,   # 3rd harmonic
+    0.25,   # 4th harmonic
+    0.16,   # 5th harmonic
+    0.10,   # 6th harmonic
+    0.06,   # 7th harmonic
+    0.04,   # 8th harmonic
 ]
 
-guitar_harmonics = [
-    1.00, 0.50, 0.25, 0.12,
-    0.08, 0.04, 0.02
+GUITAR_HARMONICS = [
+    1.00,   # Fundamental
+    0.50,   # 2nd harmonic
+    0.25,   # 3rd harmonic
+    0.12,   # 4th harmonic
+    0.08,   # 5th harmonic
+    0.04,   # 6th harmonic
+    0.02,   # 7th harmonic
 ]
 
 
-# =========================================================
-# Generate waveform LUT
-# Output: signed 16-bit two's-complement hexadecimal
-# =========================================================
-def generate_waveform(harmonics, filename):
+# ============================================================
+# GENERATE WAVEFORM
+# ============================================================
+def generate_waveform(harmonics, table_size=TABLE_SIZE):
+    waveform = []
 
-    samples = []
+    for i in range(table_size):
+        phase = 2.0 * math.pi * i / table_size
+        sample = 0.0
 
-    for n in range(TABLE_SIZE):
-        value = 0.0
+        # Add all harmonics together
+        for harmonic_num, amplitude in enumerate(harmonics, start=1):
+            sample += amplitude * math.sin(harmonic_num * phase)
 
-        for k, amplitude in enumerate(harmonics, start=1):
-            value += amplitude * math.sin(
-                2.0 * math.pi * k * n / TABLE_SIZE
-            )
+        waveform.append(sample)
 
-        samples.append(value)
+    # Normalize waveform to use full ROM amplitude range
+    peak = max(abs(x) for x in waveform)
 
-    # Normalize waveform peak
-    peak = max(abs(x) for x in samples)
+    if peak == 0:
+        return [0] * table_size
 
+    normalized = [
+        int((sample / peak) * MAX_AMPLITUDE)
+        for sample in waveform
+    ]
+
+    return normalized
+
+
+# ============================================================
+# WRITE SIGNED 16-BIT HEX FILE
+# ============================================================
+def write_hex(filename, waveform):
     with open(filename, "w") as f:
-        for sample in samples:
+        for sample in waveform:
 
-            scaled = round(sample / peak * MAX_WAVE)
-
-            # Signed 16-bit two's complement
-            hex_value = scaled & 0xFFFF
+            # Convert signed number into 16-bit two's complement
+            hex_value = sample & 0xFFFF
 
             f.write(f"{hex_value:04X}\n")
 
-    print(f"Generated {filename}")
+    print(f"Generated {filename} ({len(waveform)} samples)")
 
 
-# =========================================================
-# Piano envelope
-# Fast attack -> decay -> sustain
-# =========================================================
-def generate_piano_envelope(filename):
+# ============================================================
+# MAIN
+# ============================================================
+def main():
 
-    with open(filename, "w") as f:
+    # Generate piano waveform
+    piano_wave = generate_waveform(PIANO_HARMONICS)
+    write_hex("piano512.hex", piano_wave)
 
-        for i in range(TABLE_SIZE):
+    # Generate guitar waveform
+    guitar_wave = generate_waveform(GUITAR_HARMONICS)
+    write_hex("guitar512.hex", guitar_wave)
 
-            t = i / (TABLE_SIZE - 1)
-
-            # Attack: 0 -> 100% in first 3% of note
-            if t < 0.03:
-                volume = t / 0.03
-
-            # Decay: fall toward sustain level
-            else:
-                volume = 0.35 + 0.65 * math.exp(
-                    -(t - 0.03) * 5.0
-                )
-
-            volume = max(0.0, min(1.0, volume))
-
-            env_value = round(volume * MAX_ENV)
-
-            f.write(f"{env_value:04X}\n")
-
-    print(f"Generated {filename}")
+    print("Done!")
 
 
-# =========================================================
-# Guitar envelope
-# Sharp pluck -> continuous exponential decay
-# =========================================================
-def generate_guitar_envelope(filename):
-
-    with open(filename, "w") as f:
-
-        for i in range(TABLE_SIZE):
-
-            t = i / (TABLE_SIZE - 1)
-
-            # Plucked-string style decay
-            volume = math.exp(-5.0 * t)
-
-            volume = max(0.0, min(1.0, volume))
-
-            env_value = round(volume * MAX_ENV)
-
-            f.write(f"{env_value:04X}\n")
-
-    print(f"Generated {filename}")
-
-
-# =========================================================
-# Generate all four LUTs
-# =========================================================
-generate_waveform(piano_harmonics, "piano1024.hex")
-generate_waveform(guitar_harmonics, "guitar1024.hex")
-
-generate_piano_envelope("piano_env.hex")
-generate_guitar_envelope("guitar_env.hex")
-
-print("All four LUT files generated successfully!")
+if __name__ == "__main__":
+    main()

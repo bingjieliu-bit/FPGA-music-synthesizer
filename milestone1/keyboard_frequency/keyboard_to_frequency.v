@@ -1,6 +1,6 @@
 
 module keyboard_to_frequency( CLOCK_50, KEY, octave_select, PS2_CLK, PS2_DAT,
-					LEDR, HEX0, HEX1, HEX2, HEX3, notes_active,freq_data, drum_trigger);
+					LEDR, HEX0, HEX1, HEX2, HEX3, notes_active,freq_data, drum_trigger, drums_held);
 	input CLOCK_50;
 	input [0:0] KEY;
 	input [1:0] octave_select;
@@ -14,7 +14,7 @@ module keyboard_to_frequency( CLOCK_50, KEY, octave_select, PS2_CLK, PS2_DAT,
 	wire [7:0] received_data;
 	wire received_data_en;
 	output [11:0] notes_active;
-	wire [2:0] drums_held;
+	output [2:0] drums_held;
 	output [119:0] freq_data; // 12 note * 10 bit
 	output [2:0] drum_trigger; //drum[0] = Kick, [1] = Snare, [2] = Hi-hat
 	
@@ -38,7 +38,8 @@ module keyboard_to_frequency( CLOCK_50, KEY, octave_select, PS2_CLK, PS2_DAT,
 		received_data,
 		received_data_en,
 		notes_active,
-		drum_trigger);
+		drum_trigger,
+		drums_held);
 
 	notes_to_frequency frequencies (
 		notes_active, octave_select ,freq_data
@@ -98,7 +99,7 @@ endmodule
 
 
 
-module keyboard_to_notes (clk, reset, key_data, new_key, notes_active, drum_trigger);
+module keyboard_to_notes (clk, reset, key_data, new_key, notes_active, drum_trigger,drums_held);
     input clk;
     input reset;
     input [7:0] key_data;
@@ -107,7 +108,7 @@ module keyboard_to_notes (clk, reset, key_data, new_key, notes_active, drum_trig
     output reg [11:0] notes_active;
     output reg [2:0] drum_trigger;
 	 
-	 reg [2:0] drums_held;
+	 output reg [2:0] drums_held;
     reg key_released;
 
     always @(posedge clk) begin

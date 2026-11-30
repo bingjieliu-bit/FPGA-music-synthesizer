@@ -16,14 +16,14 @@ module wave_generator(clk, reset, sample_tick, key_on, phase, wave_selector,wave
 	wire signed [15:0] triangle_wave;
 	wire signed [15:0] saw_wave;
 	wire signed [15:0] piano_wave;
-	//wire signed [15:0] guitar_wave;
+	wire signed [15:0] guitar_wave;
 	
 	sine_generator G0(phase, sine_wave);
 	square_generator G1(phase, square_wave);
 	triangle_generator G2(phase, triangle_wave);
 	sawtooth_generator G3(phase, saw_wave);
 	piano_generator G4(clk, reset, sample_tick, key_on, phase,piano_wave);
-	//guitar_generator G5(clk, reset, sample_tick, key_on, phase,guitar_wave);
+	guitar_generator G5(clk, reset, sample_tick, key_on, phase,guitar_wave);
 	
 	always @(*)
 		begin
@@ -34,7 +34,7 @@ module wave_generator(clk, reset, sample_tick, key_on, phase, wave_selector,wave
 			3'b011: wave_out = saw_wave;
 			
 			3'b100:wave_out = piano_wave;
-			//3'b101:wave_out=guitar_wave;
+			3'b101:wave_out=guitar_wave;
 			
 			default:wave_out = 16'sd0;
 		endcase
@@ -97,221 +97,220 @@ module sawtooth_generator(phase, sawtooth_wave);
 endmodule
 
 module piano_generator (
-    input  wire        clk,
-    input  wire        reset,
-    input  wire        sample_tick,
-    input  wire        key_on,
-    input  wire [31:0] phase,
+    input  wire               clk,
+    input  wire               reset,
+    input  wire               sample_tick,
+    input  wire               key_on,
+    input  wire        [31:0] phase,
     output wire signed [15:0] piano_wave
 );
 
-    // =====================================================
-    // 1. Piano waveform ROM (1024 samples)
-    // =====================================================
-    reg signed [15:0] piano_rom [0:1023];
+    // ---------------- table ROM: 1 M10K, 2 read ports ----------------
+    (* romstyle = "M10K" *) reg [15:0] rom [0:511];
+    initial $readmemh("piano_tables.hex", rom);
 
-    initial begin
-        $readmemh("piano1024.hex", piano_rom);
+    reg  [8:0]  addr_a, addr_b;
+    reg  [15:0] q_a, q_b;
+    always @(posedge clk) begin
+        q_a <= rom[addr_a];
+        q_b <= rom[addr_b];
     end
 
-    wire [9:0] wave_address;
-    assign wave_address = phase[31:22];
+    // ---------------- state ----------------
+    localparam [2:0] S_IDLE = 3'd0, S_ATTACK = 3'd1, S_DECAY1 = 3'd2,
+                     S_DECAY2 = 3'd3, S_RELEASE = 3'd4;
 
-    wire signed [15:0] raw_piano_wave;
-    assign raw_piano_wave = piano_rom[wave_address];
+    reg  [2:0]  stage;
+    reg         key_on_d, note_start, tick_d;
+    reg  [31:0] phase_prev, inc, phase2;
+    reg  [31:0] env;        // volume, 0 .. 2^31-1
+    reg  [23:0] bright;     // brightness, 0 .. 2^24-1
+    reg  [2:0]  step;
+    reg  signed [15:0] b1, m1, b2, m2, bri_s, mel_s, tone, out_q;
 
+    localparam [31:0] PEAK      = 32'h7FFF_FFFF;
+    localparam [31:0] ATK_DONE  = 32'h7C00_0000;   // 97 %
+    localparam [31:0] KNEE      = 32'h2666_6666;   // 30 % (-10 dB)
 
-    // =====================================================
-    // 2. Piano envelope ROM (1024 volume values)
-    // =====================================================
-    reg [15:0] piano_env_rom [0:1023];
+    // pitch range from phase increment: >= 375 Hz "high", >= 187 Hz "mid"
+    wire hi  = |inc[31:25];
+    wire mid = inc[24];
 
-    initial begin
-        $readmemh("piano_env.hex", piano_env_rom);
+    // decay time constant: tau = 2^k samples (2^12 = 85 ms ... 2^18 = 5.5 s)
+    reg [4:0] k;
+    always @(*) begin
+        case (stage)
+            S_DECAY1: k = hi ? 5'd13 : 5'd14;
+            S_DECAY2: k = hi ? 5'd16 : (mid ? 5'd17 : 5'd18);
+            default:  k = 5'd12;                       // release (damper)
+        endcase
     end
 
-    reg [9:0] envelope_address;
-    wire [15:0] envelope_value;
+    wire [31:0] inc_now = phase - phase_prev;
+    wire [31:0] env_dn  = (env >> k) + 32'd1;
+    wire [31:0] env_dec = (env > env_dn) ? env - env_dn : 32'd0;
+    wire [31:0] env_att = env + ((PEAK - env) >> 5);   // ~0.7 ms time constant
+    wire [23:0] bri_dn  = (bright >> 13) + 24'd1;     // ~0.17 s
+    wire [23:0] bri_dec = (bright > bri_dn) ? bright - bri_dn : 24'd0;
 
-    assign envelope_value = piano_env_rom[envelope_address];
+    // ---------------- arithmetic ----------------
+    // two strings: 7/8 main + 1/8 detuned (gentle beating)
+    wire signed [18:0] bsum = 7 * $signed({{3{b1[15]}}, b1}) + $signed({{3{b2[15]}}, b2});
+    wire signed [18:0] msum = 7 * $signed({{3{m1[15]}}, m1}) + $signed({{3{m2[15]}}, m2});
+    // crossfade mellow -> bright by "bright"
+    wire signed [16:0] diff = $signed({bri_s[15], bri_s}) - $signed({mel_s[15], mel_s});
+    wire signed [33:0] p1   = diff * $signed({1'b0, bright[23:8]});
+    wire signed [16:0] tone_n = $signed({mel_s[15], mel_s}) + p1[32:16];
+    // volume
+    wire signed [32:0] p2   = tone * $signed({1'b0, env[30:15]});
+
+    always @(posedge clk or posedge reset) begin
+        if (reset) begin
+            stage <= S_IDLE;  key_on_d <= 1'b0;  note_start <= 1'b0;  tick_d <= 1'b0;
+            phase_prev <= 32'd0;  inc <= 32'd0;  phase2 <= 32'd0;
+            env <= 32'd0;  bright <= 24'd0;  step <= 3'd0;
+            addr_a <= 9'd0;  addr_b <= 9'd256;
+            b1 <= 16'sd0; m1 <= 16'sd0; b2 <= 16'sd0; m2 <= 16'sd0;
+            bri_s <= 16'sd0; mel_s <= 16'sd0; tone <= 16'sd0; out_q <= 16'sd0;
+        end
+        else begin
+            key_on_d <= key_on;
+            tick_d   <= sample_tick;      // NCO phase is updated by now
+
+            // ---------- once per audio sample ----------
+            if (tick_d) begin
+                phase_prev <= phase;
+                if (inc_now != 32'd0) inc <= inc_now;
+
+                if (note_start) begin
+                    note_start <= 1'b0;
+                    stage      <= S_ATTACK;
+                    bright     <= 24'hFF_FFFF;
+                    phase2     <= phase;                       // strings start together
+                end
+                else begin
+                    phase2 <= phase2 + inc_now + (inc_now >> 9);    // +3.4 cents (C4 beats ~0.5 Hz)
+                    bright <= bri_dec;
 
 
-    // =====================================================
-    // 3. Note age counter
-    //    48 audio samples = 1 ms at 48 kHz
-    // =====================================================
-    reg [5:0] ms_divider;
+                    case (stage)
+                        S_ATTACK: begin
+                            env <= env_att;
+                            if (env_att >= ATK_DONE) stage <= S_DECAY1;
+                        end
+                        S_DECAY1: begin
+                            env <= env_dec;
+                            if (env_dec < KNEE) stage <= S_DECAY2;
+                        end
+                        S_DECAY2:  env <= env_dec;
+                        S_RELEASE: begin
+                            env <= env_dec;
+                            if (env_dec == 32'd0) stage <= S_IDLE;
+                        end
+                        default:   env <= 32'd0;
+                    endcase
 
-    reg key_on_d;
-    wire key_pressed = key_on & ~key_on_d;
+                    // key let go -> damper (overrides any stage change above)
+                    if (!key_on && stage != S_IDLE && stage != S_RELEASE)
+                        stage <= S_RELEASE;
+                end
+                step <= 3'd1;
+            end
+
+            // new key press (checked every clock, used at next sample)
+            if (key_on && !key_on_d) note_start <= 1'b1;
+
+            // ---------- sample pipeline ----------
+            case (step)
+                3'd1: begin addr_a <= {1'b0, phase[31:24]};  addr_b <= {1'b1, phase[31:24]};  step <= 3'd2; end
+                3'd2: begin addr_a <= {1'b0, phase2[31:24]}; addr_b <= {1'b1, phase2[31:24]}; step <= 3'd3; end
+                3'd3: begin b1 <= q_a; m1 <= q_b; step <= 3'd4; end
+                3'd4: begin b2 <= q_a; m2 <= q_b; step <= 3'd5; end
+                3'd5: begin bri_s <= bsum[18:3]; mel_s <= msum[18:3]; step <= 3'd6; end
+                3'd6: begin tone <= tone_n[15:0]; step <= 3'd7; end
+                3'd7: begin out_q <= p2[31:16]; step <= 3'd0; end
+                default: ;
+            endcase
+        end
+    end
+
+    assign piano_wave = out_q;
+
+endmodule
+
+module guitar_generator (
+    input  wire               clk,
+    input  wire               reset,
+    input  wire               sample_tick,
+    input  wire               key_on,
+    input  wire        [31:0] phase,
+    output wire signed [15:0] guitar_wave
+);
+
+    // ---------------- combined ROM: 1 M10K, two read ports ----------------
+    (* romstyle = "M10K" *) reg [15:0] rom [0:511];
+    initial $readmemh("guitar_combo.hex", rom);
+
+    reg [7:0]  env_addr;
+    reg [15:0] wave_q, env_q;
+    always @(posedge clk) wave_q <= rom[{1'b0, phase[31:24]}];  // waveform
+    always @(posedge clk) env_q  <= rom[{1'b1, env_addr}];      // envelope
+
+    // ---------------- envelope timing: 1 point per 4 ms ----------------
+    reg [7:0] div;
+    reg       key_on_d;
 
     always @(posedge clk or posedge reset) begin
         if (reset) begin
             key_on_d <= 1'b0;
+            env_addr <= 8'd0;
+            div      <= 8'd0;
         end
         else begin
             key_on_d <= key_on;
-        end
-    end
-
-    always @(posedge clk or posedge reset) begin
-        if (reset) begin
-            envelope_address <= 10'd0;
-            ms_divider      <= 6'd0;
-        end
-
-        else if (sample_tick) begin
-
-            // New note: restart envelope
-            if (key_pressed) begin
-                envelope_address <= 10'd0;
-                ms_divider      <= 6'd0;
+            if ((key_on && !key_on_d) || !key_on) begin   // new pluck or released
+                env_addr <= 8'd0;
+                div      <= 8'd0;
             end
-
-            // Key released: stop sound and reset envelope
-            else if (!key_on) begin
-                envelope_address <= 10'd0;
-                ms_divider      <= 6'd0;
-            end
-
-            // Key held: advance envelope every 1 ms
-            else if (ms_divider == 6'd47) begin
-                ms_divider <= 6'd0;
-
-                if (envelope_address < 10'd1023)
-                    envelope_address <= envelope_address + 10'd1;
-            end
-
-            else begin
-                ms_divider <= ms_divider + 6'd1;
-            end
-        end
-    end
-
-
-    // =====================================================
-    // 4. Multiply waveform by envelope
-    // =====================================================
-    wire signed [31:0] multiplied_wave;
-
-    assign multiplied_wave =
-        raw_piano_wave * $signed({1'b0, envelope_value});
-
-
-    // =====================================================
-    // 5. Final piano output
-    // =====================================================
-    assign piano_wave = key_on ?
-                       multiplied_wave >>> 15 :
-                       16'sd0;
-
-endmodule
-
-/*
-module guitar_generator (
-    input  wire        clk,
-    input  wire        reset,
-    input  wire        sample_tick,
-    input  wire        key_on,
-    input  wire [31:0] phase,
-    output wire signed [15:0] guitar_wave
-);
-
-    // =====================================================
-    // 1. Guitar waveform ROM
-    // =====================================================
-    reg signed [15:0] guitar_rom [0:1023];
-
-    initial begin
-        $readmemh("guitar1024.hex", guitar_rom);
-    end
-
-    wire [9:0] wave_address;
-    assign wave_address = phase[31:22];
-
-    wire signed [15:0] raw_guitar_wave;
-    assign raw_guitar_wave = guitar_rom[wave_address];
-
-
-    // =====================================================
-    // 2. Guitar envelope ROM
-    // =====================================================
-    reg [15:0] guitar_env_rom [0:1023];
-
-    initial begin
-        $readmemh("guitar_env.hex", guitar_env_rom);
-    end
-
-    reg [9:0] envelope_address;
-    wire [15:0] envelope_value;
-
-    assign envelope_value = guitar_env_rom[envelope_address];
-
-
-    // =====================================================
-    // 3. Envelope timing and key detection
-    //    48 samples = 1 ms at 48 kHz
-    // =====================================================
-    reg [5:0] ms_divider;
-    reg key_on_d;
-
-    always @(posedge clk or posedge reset) begin
-        if (reset) begin
-            key_on_d        <= 1'b0;
-            envelope_address <= 10'd0;
-            ms_divider      <= 6'd0;
-        end
-        else begin
-            // Detect key state every FPGA clock
-            key_on_d <= key_on;
-
-            // New key press: restart guitar pluck
-            if (key_on && !key_on_d) begin
-                envelope_address <= 10'd0;
-                ms_divider      <= 6'd0;
-            end
-
-            // Key released: silence and reset envelope
-            else if (!key_on) begin
-                envelope_address <= 10'd0;
-                ms_divider      <= 6'd0;
-            end
-
-            // Advance envelope only on audio sample ticks
             else if (sample_tick) begin
-                if (ms_divider == 6'd47) begin
-                    ms_divider <= 6'd0;
-
-                    if (envelope_address < 10'd1023)
-                        envelope_address <= envelope_address + 10'd1;
+                if (div == 8'd191) begin
+                    div <= 8'd0;
+                    if (env_addr != 8'd255) env_addr <= env_addr + 8'd1;
                 end
-                else begin
-                    ms_divider <= ms_divider + 6'd1;
-                end
+                else
+                    div <= div + 8'd1;
             end
         end
     end
 
+    // ---------------- envelope smoothing (one-pole, ~0.3 ms) ----------------
+    reg  [15:0] env_s;
+    wire signed [16:0] env_diff = $signed({1'b0, env_q}) - $signed({1'b0, env_s});
 
-    // =====================================================
-    // 4. Waveform x envelope
-    // =====================================================
-    wire signed [31:0] multiplied_wave;
+    always @(posedge clk or posedge reset) begin
+        if (reset)
+            env_s <= 16'd0;
+        else if (!key_on)
+            env_s <= 16'd0;
+        else if (sample_tick)
+            env_s <= env_s + {{4{env_diff[16]}}, env_diff[15:4]};   // += diff/16
+    end
 
-    assign multiplied_wave =
-        raw_guitar_wave * $signed({1'b0, envelope_value});
+    // ---------------- waveform x envelope ----------------
+    wire signed [32:0] product = $signed(wave_q) * $signed({1'b0, env_s});
 
+    reg signed [15:0] out_q;
+    always @(posedge clk)
+        out_q <= key_on ? product[30:15] : 16'sd0;
 
-    // =====================================================
-    // 5. Final guitar output
-    // =====================================================
-    assign guitar_wave = key_on ?
-                        multiplied_wave >>> 15 :
-                        16'sd0;
+    assign guitar_wave = out_q;
 
 endmodule
 
-*/
+
+
+
+
 
 	
 module wave_adder (w0,w1,w2,w3,w4,w5,w6,w7,w8,w9,w10,w11,count, final_wave);

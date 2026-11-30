@@ -1,9 +1,267 @@
 
+State Machine - |top|vga_demo:V0|waveform_draw:WD|displayed_selection
+Name displayed_selection.110 displayed_selection.101 displayed_selection.100 displayed_selection.011 displayed_selection.010 displayed_selection.001 displayed_selection.000 
+displayed_selection.000 0 0 0 0 0 0 0 
+displayed_selection.001 0 0 0 0 0 1 1 
+displayed_selection.010 0 0 0 0 1 0 1 
+displayed_selection.011 0 0 0 1 0 0 1 
+displayed_selection.100 0 0 1 0 0 0 1 
+displayed_selection.101 0 1 0 0 0 0 1 
+displayed_selection.110 1 0 0 0 0 0 1 
+
+State Machine - |top|vga_demo:V0|waveform_draw:WD|scan_id
+Name scan_id.110 scan_id.101 scan_id.100 scan_id.011 scan_id.010 scan_id.001 scan_id.000 
+scan_id.000 0 0 0 0 0 0 0 
+scan_id.001 0 0 0 0 0 1 1 
+scan_id.010 0 0 0 0 1 0 1 
+scan_id.011 0 0 0 1 0 0 1 
+scan_id.100 0 0 1 0 0 0 1 
+scan_id.101 0 1 0 0 0 0 1 
+scan_id.110 1 0 0 0 0 0 1 
+
+State Machine - |top|vga_demo:V0|waveform_draw:WD|desired_selection
+Name desired_selection.110 desired_selection.101 desired_selection.100 desired_selection.011 desired_selection.010 desired_selection.001 desired_selection.000 
+desired_selection.000 0 0 0 0 0 0 0 
+desired_selection.001 0 0 0 0 0 1 1 
+desired_selection.010 0 0 0 0 1 0 1 
+desired_selection.011 0 0 0 1 0 0 1 
+desired_selection.100 0 0 1 0 0 0 1 
+desired_selection.101 0 1 0 0 0 0 1 
+desired_selection.110 1 0 0 0 0 0 1 
+
 State Machine - |top|audio:A0|avconf:avc|mSetup_ST
 Name mSetup_ST.0000 mSetup_ST.0010 mSetup_ST.0001 
 mSetup_ST.0000 0 0 0 
 mSetup_ST.0001 1 0 1 
 mSetup_ST.0010 1 1 0 
+
+State Machine - |top|audio:A0|wave_generator:W11|piano_generator:G4|step
+Name step.111 step.110 step.101 step.100 step.011 step.010 step.001 step.000 
+step.000 0 0 0 0 0 0 0 0 
+step.001 0 0 0 0 0 0 1 1 
+step.010 0 0 0 0 0 1 0 1 
+step.011 0 0 0 0 1 0 0 1 
+step.100 0 0 0 1 0 0 0 1 
+step.101 0 0 1 0 0 0 0 1 
+step.110 0 1 0 0 0 0 0 1 
+step.111 1 0 0 0 0 0 0 1 
+
+State Machine - |top|audio:A0|wave_generator:W11|piano_generator:G4|stage
+Name stage.S_DECAY2 stage.S_DECAY1 stage.S_ATTACK stage.S_IDLE stage.S_RELEASE 
+stage.S_IDLE 0 0 0 0 0 
+stage.S_ATTACK 0 0 1 1 0 
+stage.S_DECAY1 0 1 0 1 0 
+stage.S_DECAY2 1 0 0 1 0 
+stage.S_RELEASE 0 0 0 1 1 
+
+State Machine - |top|audio:A0|wave_generator:W10|piano_generator:G4|step
+Name step.111 step.110 step.101 step.100 step.011 step.010 step.001 step.000 
+step.000 0 0 0 0 0 0 0 0 
+step.001 0 0 0 0 0 0 1 1 
+step.010 0 0 0 0 0 1 0 1 
+step.011 0 0 0 0 1 0 0 1 
+step.100 0 0 0 1 0 0 0 1 
+step.101 0 0 1 0 0 0 0 1 
+step.110 0 1 0 0 0 0 0 1 
+step.111 1 0 0 0 0 0 0 1 
+
+State Machine - |top|audio:A0|wave_generator:W10|piano_generator:G4|stage
+Name stage.S_DECAY2 stage.S_DECAY1 stage.S_ATTACK stage.S_IDLE stage.S_RELEASE 
+stage.S_IDLE 0 0 0 0 0 
+stage.S_ATTACK 0 0 1 1 0 
+stage.S_DECAY1 0 1 0 1 0 
+stage.S_DECAY2 1 0 0 1 0 
+stage.S_RELEASE 0 0 0 1 1 
+
+State Machine - |top|audio:A0|wave_generator:W9|piano_generator:G4|step
+Name step.111 step.110 step.101 step.100 step.011 step.010 step.001 step.000 
+step.000 0 0 0 0 0 0 0 0 
+step.001 0 0 0 0 0 0 1 1 
+step.010 0 0 0 0 0 1 0 1 
+step.011 0 0 0 0 1 0 0 1 
+step.100 0 0 0 1 0 0 0 1 
+step.101 0 0 1 0 0 0 0 1 
+step.110 0 1 0 0 0 0 0 1 
+step.111 1 0 0 0 0 0 0 1 
+
+State Machine - |top|audio:A0|wave_generator:W9|piano_generator:G4|stage
+Name stage.S_DECAY2 stage.S_DECAY1 stage.S_ATTACK stage.S_IDLE stage.S_RELEASE 
+stage.S_IDLE 0 0 0 0 0 
+stage.S_ATTACK 0 0 1 1 0 
+stage.S_DECAY1 0 1 0 1 0 
+stage.S_DECAY2 1 0 0 1 0 
+stage.S_RELEASE 0 0 0 1 1 
+
+State Machine - |top|audio:A0|wave_generator:W8|piano_generator:G4|step
+Name step.111 step.110 step.101 step.100 step.011 step.010 step.001 step.000 
+step.000 0 0 0 0 0 0 0 0 
+step.001 0 0 0 0 0 0 1 1 
+step.010 0 0 0 0 0 1 0 1 
+step.011 0 0 0 0 1 0 0 1 
+step.100 0 0 0 1 0 0 0 1 
+step.101 0 0 1 0 0 0 0 1 
+step.110 0 1 0 0 0 0 0 1 
+step.111 1 0 0 0 0 0 0 1 
+
+State Machine - |top|audio:A0|wave_generator:W8|piano_generator:G4|stage
+Name stage.S_DECAY2 stage.S_DECAY1 stage.S_ATTACK stage.S_IDLE stage.S_RELEASE 
+stage.S_IDLE 0 0 0 0 0 
+stage.S_ATTACK 0 0 1 1 0 
+stage.S_DECAY1 0 1 0 1 0 
+stage.S_DECAY2 1 0 0 1 0 
+stage.S_RELEASE 0 0 0 1 1 
+
+State Machine - |top|audio:A0|wave_generator:W7|piano_generator:G4|step
+Name step.111 step.110 step.101 step.100 step.011 step.010 step.001 step.000 
+step.000 0 0 0 0 0 0 0 0 
+step.001 0 0 0 0 0 0 1 1 
+step.010 0 0 0 0 0 1 0 1 
+step.011 0 0 0 0 1 0 0 1 
+step.100 0 0 0 1 0 0 0 1 
+step.101 0 0 1 0 0 0 0 1 
+step.110 0 1 0 0 0 0 0 1 
+step.111 1 0 0 0 0 0 0 1 
+
+State Machine - |top|audio:A0|wave_generator:W7|piano_generator:G4|stage
+Name stage.S_DECAY2 stage.S_DECAY1 stage.S_ATTACK stage.S_IDLE stage.S_RELEASE 
+stage.S_IDLE 0 0 0 0 0 
+stage.S_ATTACK 0 0 1 1 0 
+stage.S_DECAY1 0 1 0 1 0 
+stage.S_DECAY2 1 0 0 1 0 
+stage.S_RELEASE 0 0 0 1 1 
+
+State Machine - |top|audio:A0|wave_generator:W6|piano_generator:G4|step
+Name step.111 step.110 step.101 step.100 step.011 step.010 step.001 step.000 
+step.000 0 0 0 0 0 0 0 0 
+step.001 0 0 0 0 0 0 1 1 
+step.010 0 0 0 0 0 1 0 1 
+step.011 0 0 0 0 1 0 0 1 
+step.100 0 0 0 1 0 0 0 1 
+step.101 0 0 1 0 0 0 0 1 
+step.110 0 1 0 0 0 0 0 1 
+step.111 1 0 0 0 0 0 0 1 
+
+State Machine - |top|audio:A0|wave_generator:W6|piano_generator:G4|stage
+Name stage.S_DECAY2 stage.S_DECAY1 stage.S_ATTACK stage.S_IDLE stage.S_RELEASE 
+stage.S_IDLE 0 0 0 0 0 
+stage.S_ATTACK 0 0 1 1 0 
+stage.S_DECAY1 0 1 0 1 0 
+stage.S_DECAY2 1 0 0 1 0 
+stage.S_RELEASE 0 0 0 1 1 
+
+State Machine - |top|audio:A0|wave_generator:W5|piano_generator:G4|step
+Name step.111 step.110 step.101 step.100 step.011 step.010 step.001 step.000 
+step.000 0 0 0 0 0 0 0 0 
+step.001 0 0 0 0 0 0 1 1 
+step.010 0 0 0 0 0 1 0 1 
+step.011 0 0 0 0 1 0 0 1 
+step.100 0 0 0 1 0 0 0 1 
+step.101 0 0 1 0 0 0 0 1 
+step.110 0 1 0 0 0 0 0 1 
+step.111 1 0 0 0 0 0 0 1 
+
+State Machine - |top|audio:A0|wave_generator:W5|piano_generator:G4|stage
+Name stage.S_DECAY2 stage.S_DECAY1 stage.S_ATTACK stage.S_IDLE stage.S_RELEASE 
+stage.S_IDLE 0 0 0 0 0 
+stage.S_ATTACK 0 0 1 1 0 
+stage.S_DECAY1 0 1 0 1 0 
+stage.S_DECAY2 1 0 0 1 0 
+stage.S_RELEASE 0 0 0 1 1 
+
+State Machine - |top|audio:A0|wave_generator:W4|piano_generator:G4|step
+Name step.111 step.110 step.101 step.100 step.011 step.010 step.001 step.000 
+step.000 0 0 0 0 0 0 0 0 
+step.001 0 0 0 0 0 0 1 1 
+step.010 0 0 0 0 0 1 0 1 
+step.011 0 0 0 0 1 0 0 1 
+step.100 0 0 0 1 0 0 0 1 
+step.101 0 0 1 0 0 0 0 1 
+step.110 0 1 0 0 0 0 0 1 
+step.111 1 0 0 0 0 0 0 1 
+
+State Machine - |top|audio:A0|wave_generator:W4|piano_generator:G4|stage
+Name stage.S_DECAY2 stage.S_DECAY1 stage.S_ATTACK stage.S_IDLE stage.S_RELEASE 
+stage.S_IDLE 0 0 0 0 0 
+stage.S_ATTACK 0 0 1 1 0 
+stage.S_DECAY1 0 1 0 1 0 
+stage.S_DECAY2 1 0 0 1 0 
+stage.S_RELEASE 0 0 0 1 1 
+
+State Machine - |top|audio:A0|wave_generator:W3|piano_generator:G4|step
+Name step.111 step.110 step.101 step.100 step.011 step.010 step.001 step.000 
+step.000 0 0 0 0 0 0 0 0 
+step.001 0 0 0 0 0 0 1 1 
+step.010 0 0 0 0 0 1 0 1 
+step.011 0 0 0 0 1 0 0 1 
+step.100 0 0 0 1 0 0 0 1 
+step.101 0 0 1 0 0 0 0 1 
+step.110 0 1 0 0 0 0 0 1 
+step.111 1 0 0 0 0 0 0 1 
+
+State Machine - |top|audio:A0|wave_generator:W3|piano_generator:G4|stage
+Name stage.S_DECAY2 stage.S_DECAY1 stage.S_ATTACK stage.S_IDLE stage.S_RELEASE 
+stage.S_IDLE 0 0 0 0 0 
+stage.S_ATTACK 0 0 1 1 0 
+stage.S_DECAY1 0 1 0 1 0 
+stage.S_DECAY2 1 0 0 1 0 
+stage.S_RELEASE 0 0 0 1 1 
+
+State Machine - |top|audio:A0|wave_generator:W2|piano_generator:G4|step
+Name step.111 step.110 step.101 step.100 step.011 step.010 step.001 step.000 
+step.000 0 0 0 0 0 0 0 0 
+step.001 0 0 0 0 0 0 1 1 
+step.010 0 0 0 0 0 1 0 1 
+step.011 0 0 0 0 1 0 0 1 
+step.100 0 0 0 1 0 0 0 1 
+step.101 0 0 1 0 0 0 0 1 
+step.110 0 1 0 0 0 0 0 1 
+step.111 1 0 0 0 0 0 0 1 
+
+State Machine - |top|audio:A0|wave_generator:W2|piano_generator:G4|stage
+Name stage.S_DECAY2 stage.S_DECAY1 stage.S_ATTACK stage.S_IDLE stage.S_RELEASE 
+stage.S_IDLE 0 0 0 0 0 
+stage.S_ATTACK 0 0 1 1 0 
+stage.S_DECAY1 0 1 0 1 0 
+stage.S_DECAY2 1 0 0 1 0 
+stage.S_RELEASE 0 0 0 1 1 
+
+State Machine - |top|audio:A0|wave_generator:W1|piano_generator:G4|step
+Name step.111 step.110 step.101 step.100 step.011 step.010 step.001 step.000 
+step.000 0 0 0 0 0 0 0 0 
+step.001 0 0 0 0 0 0 1 1 
+step.010 0 0 0 0 0 1 0 1 
+step.011 0 0 0 0 1 0 0 1 
+step.100 0 0 0 1 0 0 0 1 
+step.101 0 0 1 0 0 0 0 1 
+step.110 0 1 0 0 0 0 0 1 
+step.111 1 0 0 0 0 0 0 1 
+
+State Machine - |top|audio:A0|wave_generator:W1|piano_generator:G4|stage
+Name stage.S_DECAY2 stage.S_DECAY1 stage.S_ATTACK stage.S_IDLE stage.S_RELEASE 
+stage.S_IDLE 0 0 0 0 0 
+stage.S_ATTACK 0 0 1 1 0 
+stage.S_DECAY1 0 1 0 1 0 
+stage.S_DECAY2 1 0 0 1 0 
+stage.S_RELEASE 0 0 0 1 1 
+
+State Machine - |top|audio:A0|wave_generator:W0|piano_generator:G4|step
+Name step.111 step.110 step.101 step.100 step.011 step.010 step.001 step.000 
+step.000 0 0 0 0 0 0 0 0 
+step.001 0 0 0 0 0 0 1 1 
+step.010 0 0 0 0 0 1 0 1 
+step.011 0 0 0 0 1 0 0 1 
+step.100 0 0 0 1 0 0 0 1 
+step.101 0 0 1 0 0 0 0 1 
+step.110 0 1 0 0 0 0 0 1 
+step.111 1 0 0 0 0 0 0 1 
+
+State Machine - |top|audio:A0|wave_generator:W0|piano_generator:G4|stage
+Name stage.S_DECAY2 stage.S_DECAY1 stage.S_ATTACK stage.S_IDLE stage.S_RELEASE 
+stage.S_IDLE 0 0 0 0 0 
+stage.S_ATTACK 0 0 1 1 0 
+stage.S_DECAY1 0 1 0 1 0 
+stage.S_DECAY2 1 0 0 1 0 
+stage.S_RELEASE 0 0 0 1 1 
 
 State Machine - |top|keyboard_to_frequency:K0|PS2_Controller:ps2|s_ps2_transceiver
 Name s_ps2_transceiver.PS2_STATE_3_END_TRANSFER s_ps2_transceiver.PS2_STATE_2_COMMAND_OUT s_ps2_transceiver.PS2_STATE_1_DATA_IN s_ps2_transceiver.PS2_STATE_0_IDLE s_ps2_transceiver.PS2_STATE_4_END_DELAYED 

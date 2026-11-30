@@ -1,14 +1,14 @@
-Analysis & Synthesis Status : Successful - Sat Nov 28 16:26:06 2026
+Analysis & Synthesis Status : Successful - Mon Nov 30 16:07:55 2026
 Quartus Prime Version : 18.1.0 Build 625 09/12/2018 SJ Standard Edition
 Revision Name : top
 Top-level Entity Name : top
 Family : Cyclone V
 Logic utilization (in ALMs) : N/A
-Total registers : 1177
+Total registers : 4819
 Total pins : 84
 Total virtual pins : 0
-Total block memory bits : 2,798,336
-Total DSP Blocks : 27
+Total block memory bits : 2,994,944
+Total DSP Blocks : 51
 Total HSSI RX PCSs : 0
 Total HSSI PMA RX Deserializers : 0
 Total HSSI TX PCSs : 0

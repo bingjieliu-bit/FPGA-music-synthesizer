@@ -3,6 +3,29 @@ Timing Analyzer Summary
 ------------------------------------------------------------
 
 Type  : Slow 1100mV 85C Model Setup 'CLOCK_50'
+<<<<<<< HEAD
+Slack : -62.136
+TNS   : -993.669
+
+Type  : Slow 1100mV 85C Model Setup 'audio:A0|avconf:avc|mI2C_CTRL_CLK'
+Slack : -2.307
+TNS   : -123.263
+
+Type  : Slow 1100mV 85C Model Setup 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~PLL_OUTPUT_COUNTER|divclk'
+Slack : 28.725
+TNS   : 0.000
+
+Type  : Slow 1100mV 85C Model Hold 'CLOCK_50'
+Slack : 0.218
+TNS   : 0.000
+
+Type  : Slow 1100mV 85C Model Hold 'audio:A0|avconf:avc|mI2C_CTRL_CLK'
+Slack : 0.252
+TNS   : 0.000
+
+Type  : Slow 1100mV 85C Model Hold 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~PLL_OUTPUT_COUNTER|divclk'
+Slack : 0.389
+=======
 Slack : -63.992
 TNS   : -1033.624
 
@@ -24,18 +47,23 @@ TNS   : 0.000
 
 Type  : Slow 1100mV 85C Model Hold 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~PLL_OUTPUT_COUNTER|divclk'
 Slack : 0.427
+>>>>>>> 44d751e72db3d549a06cf40c879edd0e5a61c943
 TNS   : 0.000
 
 Type  : Slow 1100mV 85C Model Minimum Pulse Width 'audio:A0|avconf:avc|mI2C_CTRL_CLK'
 Slack : -0.394
+<<<<<<< HEAD
+TNS   : -35.582
+=======
 TNS   : -41.249
+>>>>>>> 44d751e72db3d549a06cf40c879edd0e5a61c943
 
 Type  : Slow 1100mV 85C Model Minimum Pulse Width 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~FRACTIONAL_PLL|vcoph[0]'
 Slack : 1.666
 TNS   : 0.000
 
 Type  : Slow 1100mV 85C Model Minimum Pulse Width 'CLOCK_50'
-Slack : 8.852
+Slack : 8.851
 TNS   : 0.000
 
 Type  : Slow 1100mV 85C Model Minimum Pulse Width 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~PLL_OUTPUT_COUNTER|divclk'
@@ -43,6 +71,25 @@ Slack : 18.752
 TNS   : 0.000
 
 Type  : Slow 1100mV 0C Model Setup 'CLOCK_50'
+<<<<<<< HEAD
+Slack : -64.784
+TNS   : -1035.216
+
+Type  : Slow 1100mV 0C Model Setup 'audio:A0|avconf:avc|mI2C_CTRL_CLK'
+Slack : -2.280
+TNS   : -118.583
+
+Type  : Slow 1100mV 0C Model Setup 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~PLL_OUTPUT_COUNTER|divclk'
+Slack : 29.117
+TNS   : 0.000
+
+Type  : Slow 1100mV 0C Model Hold 'CLOCK_50'
+Slack : 0.205
+TNS   : 0.000
+
+Type  : Slow 1100mV 0C Model Hold 'audio:A0|avconf:avc|mI2C_CTRL_CLK'
+Slack : 0.237
+=======
 Slack : -66.325
 TNS   : -1063.706
 
@@ -60,21 +107,52 @@ TNS   : 0.000
 
 Type  : Slow 1100mV 0C Model Hold 'audio:A0|avconf:avc|mI2C_CTRL_CLK'
 Slack : 0.359
+>>>>>>> 44d751e72db3d549a06cf40c879edd0e5a61c943
 TNS   : 0.000
 
 Type  : Slow 1100mV 0C Model Hold 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~PLL_OUTPUT_COUNTER|divclk'
-Slack : 0.413
+Slack : 0.388
 TNS   : 0.000
 
 Type  : Slow 1100mV 0C Model Minimum Pulse Width 'audio:A0|avconf:avc|mI2C_CTRL_CLK'
 Slack : -0.394
+<<<<<<< HEAD
+TNS   : -35.271
+=======
 TNS   : -40.643
+>>>>>>> 44d751e72db3d549a06cf40c879edd0e5a61c943
 
 Type  : Slow 1100mV 0C Model Minimum Pulse Width 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~FRACTIONAL_PLL|vcoph[0]'
 Slack : 1.666
 TNS   : 0.000
 
 Type  : Slow 1100mV 0C Model Minimum Pulse Width 'CLOCK_50'
+<<<<<<< HEAD
+Slack : 8.799
+TNS   : 0.000
+
+Type  : Slow 1100mV 0C Model Minimum Pulse Width 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~PLL_OUTPUT_COUNTER|divclk'
+Slack : 18.732
+TNS   : 0.000
+
+Type  : Fast 1100mV 85C Model Setup 'CLOCK_50'
+Slack : -24.965
+TNS   : -399.788
+
+Type  : Fast 1100mV 85C Model Setup 'audio:A0|avconf:avc|mI2C_CTRL_CLK'
+Slack : -1.083
+TNS   : -53.063
+
+Type  : Fast 1100mV 85C Model Setup 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~PLL_OUTPUT_COUNTER|divclk'
+Slack : 32.156
+TNS   : 0.000
+
+Type  : Fast 1100mV 85C Model Hold 'audio:A0|avconf:avc|mI2C_CTRL_CLK'
+Slack : 0.083
+TNS   : 0.000
+
+Type  : Fast 1100mV 85C Model Hold 'CLOCK_50'
+=======
 Slack : 8.797
 TNS   : 0.000
 
@@ -95,6 +173,7 @@ Slack : 31.251
 TNS   : 0.000
 
 Type  : Fast 1100mV 85C Model Hold 'audio:A0|avconf:avc|mI2C_CTRL_CLK'
+>>>>>>> 44d751e72db3d549a06cf40c879edd0e5a61c943
 Slack : 0.128
 TNS   : 0.000
 
@@ -107,14 +186,46 @@ Slack : 0.240
 TNS   : 0.000
 
 Type  : Fast 1100mV 85C Model Minimum Pulse Width 'audio:A0|avconf:avc|mI2C_CTRL_CLK'
+<<<<<<< HEAD
+Slack : 0.034
+TNS   : 0.000
+=======
 Slack : -0.018
 TNS   : -0.405
+>>>>>>> 44d751e72db3d549a06cf40c879edd0e5a61c943
 
 Type  : Fast 1100mV 85C Model Minimum Pulse Width 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~FRACTIONAL_PLL|vcoph[0]'
 Slack : 1.666
 TNS   : 0.000
 
 Type  : Fast 1100mV 85C Model Minimum Pulse Width 'CLOCK_50'
+<<<<<<< HEAD
+Slack : 8.788
+TNS   : 0.000
+
+Type  : Fast 1100mV 85C Model Minimum Pulse Width 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~PLL_OUTPUT_COUNTER|divclk'
+Slack : 18.880
+TNS   : 0.000
+
+Type  : Fast 1100mV 0C Model Setup 'CLOCK_50'
+Slack : -22.779
+TNS   : -364.345
+
+Type  : Fast 1100mV 0C Model Setup 'audio:A0|avconf:avc|mI2C_CTRL_CLK'
+Slack : -0.937
+TNS   : -44.843
+
+Type  : Fast 1100mV 0C Model Setup 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~PLL_OUTPUT_COUNTER|divclk'
+Slack : 33.120
+TNS   : 0.000
+
+Type  : Fast 1100mV 0C Model Hold 'audio:A0|avconf:avc|mI2C_CTRL_CLK'
+Slack : 0.063
+TNS   : 0.000
+
+Type  : Fast 1100mV 0C Model Hold 'CLOCK_50'
+Slack : 0.117
+=======
 Slack : 8.787
 TNS   : 0.000
 
@@ -140,14 +251,19 @@ TNS   : 0.000
 
 Type  : Fast 1100mV 0C Model Hold 'CLOCK_50'
 Slack : 0.119
+>>>>>>> 44d751e72db3d549a06cf40c879edd0e5a61c943
 TNS   : 0.000
 
 Type  : Fast 1100mV 0C Model Hold 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~PLL_OUTPUT_COUNTER|divclk'
-Slack : 0.215
+Slack : 0.216
 TNS   : 0.000
 
 Type  : Fast 1100mV 0C Model Minimum Pulse Width 'audio:A0|avconf:avc|mI2C_CTRL_CLK'
+<<<<<<< HEAD
+Slack : 0.060
+=======
 Slack : 0.019
+>>>>>>> 44d751e72db3d549a06cf40c879edd0e5a61c943
 TNS   : 0.000
 
 Type  : Fast 1100mV 0C Model Minimum Pulse Width 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~FRACTIONAL_PLL|vcoph[0]'
@@ -159,7 +275,11 @@ Slack : 8.782
 TNS   : 0.000
 
 Type  : Fast 1100mV 0C Model Minimum Pulse Width 'V0|VGA|mypll|altpll_component|auto_generated|generic_pll1~PLL_OUTPUT_COUNTER|divclk'
+<<<<<<< HEAD
+Slack : 18.881
+=======
 Slack : 18.878
+>>>>>>> 44d751e72db3d549a06cf40c879edd0e5a61c943
 TNS   : 0.000
 
 ------------------------------------------------------------

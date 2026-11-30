@@ -105,6 +105,7 @@ module piano_generator (
     output wire signed [15:0] piano_wave
 );
 
+<<<<<<< HEAD
     // ---------------- table ROM: 1 M10K, 2 read ports ----------------
     (* romstyle = "M10K" *) reg [15:0] rom [0:511];
     initial $readmemh("piano_tables.hex", rom);
@@ -257,6 +258,19 @@ module guitar_generator (
     always @(posedge clk) env_q  <= rom[{1'b1, env_addr}];      // envelope
 
     // ---------------- envelope timing: 1 point per 4 ms ----------------
+=======
+    // ---------------- combined ROM: 1 M10K, two read ports ----------------
+    (* romstyle = "M10K" *) reg [15:0] rom [0:511];
+    initial $readmemh("piano_combo.hex", rom);
+
+    reg [7:0]  env_addr;
+    reg [15:0] wave_q, env_q;
+    always @(posedge clk) wave_q <= rom[{1'b0, phase[31:24]}];  // waveform
+    always @(posedge clk) env_q  <= rom[{1'b1, env_addr}];      // envelope
+
+    // ---------------- envelope timing: 1 point per 4 ms ----------------
+    // 4 ms = 192 samples at 48 kHz
+>>>>>>> adadef8d1e0f3de76b60712cfb92a296ed50261c
     reg [7:0] div;
     reg       key_on_d;
 
@@ -268,6 +282,79 @@ module guitar_generator (
         end
         else begin
             key_on_d <= key_on;
+<<<<<<< HEAD
+=======
+            if ((key_on && !key_on_d) || !key_on) begin   // new note or released
+                env_addr <= 8'd0;
+                div      <= 8'd0;
+            end
+            else if (sample_tick) begin
+                if (div == 8'd191) begin
+                    div <= 8'd0;
+                    if (env_addr != 8'd255) env_addr <= env_addr + 8'd1;
+                end
+                else
+                    div <= div + 8'd1;
+            end
+        end
+    end
+
+    // ---------------- envelope smoothing (one-pole, ~0.3 ms) ----------------
+    reg  [15:0] env_s;
+    wire signed [16:0] env_diff = $signed({1'b0, env_q}) - $signed({1'b0, env_s});
+
+    always @(posedge clk or posedge reset) begin
+        if (reset)
+            env_s <= 16'd0;
+        else if (!key_on)
+            env_s <= 16'd0;
+        else if (sample_tick)
+            env_s <= env_s + {{4{env_diff[16]}}, env_diff[15:4]};   // += diff/16
+    end
+
+    // ---------------- waveform x envelope ----------------
+    wire signed [32:0] product = $signed(wave_q) * $signed({1'b0, env_s});
+
+    reg signed [15:0] out_q;
+    always @(posedge clk)
+        out_q <= key_on ? product[30:15] : 16'sd0;
+
+    assign piano_wave = out_q;
+
+endmodule
+
+
+module guitar_generator (
+    input  wire               clk,
+    input  wire               reset,
+    input  wire               sample_tick,
+    input  wire               key_on,
+    input  wire        [31:0] phase,
+    output wire signed [15:0] guitar_wave
+);
+
+    // ---------------- combined ROM: 1 M10K, two read ports ----------------
+    (* romstyle = "M10K" *) reg [15:0] rom [0:511];
+    initial $readmemh("guitar_combo.hex", rom);
+
+    reg [7:0]  env_addr;
+    reg [15:0] wave_q, env_q;
+    always @(posedge clk) wave_q <= rom[{1'b0, phase[31:24]}];  // waveform
+    always @(posedge clk) env_q  <= rom[{1'b1, env_addr}];      // envelope
+
+    // ---------------- envelope timing: 1 point per 4 ms ----------------
+    reg [7:0] div;
+    reg       key_on_d;
+
+    always @(posedge clk or posedge reset) begin
+        if (reset) begin
+            key_on_d <= 1'b0;
+            env_addr <= 8'd0;
+            div      <= 8'd0;
+        end
+        else begin
+            key_on_d <= key_on;
+>>>>>>> adadef8d1e0f3de76b60712cfb92a296ed50261c
             if ((key_on && !key_on_d) || !key_on) begin   // new pluck or released
                 env_addr <= 8'd0;
                 div      <= 8'd0;

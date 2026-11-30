@@ -1,6 +1,6 @@
 Flow report for top
-Sat Nov 28 16:43:10 2026
-Quartus Prime Version 18.1.0 Build 625 09/12/2018 SJ Standard Edition
+Mon Nov 30 15:02:03 2026
+Quartus Prime Version 18.1.0 Build 625 09/12/2018 SJ Lite Edition
 
 
 ---------------------
@@ -37,29 +37,29 @@ refer to the applicable agreement for further details.
 
 
 
-+-----------------------------------------------------------------------------------+
-; Flow Summary                                                                      ;
-+---------------------------------+-------------------------------------------------+
-; Flow Status                     ; Successful - Sat Nov 28 16:43:10 2026           ;
-; Quartus Prime Version           ; 18.1.0 Build 625 09/12/2018 SJ Standard Edition ;
-; Revision Name                   ; top                                             ;
-; Top-level Entity Name           ; top                                             ;
-; Family                          ; Cyclone V                                       ;
-; Device                          ; 5CSEMA5F31C6                                    ;
-; Timing Models                   ; Final                                           ;
-; Logic utilization (in ALMs)     ; 27,429 / 32,070 ( 86 % )                        ;
-; Total registers                 ; 1335                                            ;
-; Total pins                      ; 84 / 457 ( 18 % )                               ;
-; Total virtual pins              ; 0                                               ;
-; Total block memory bits         ; 2,798,336 / 4,065,280 ( 69 % )                  ;
-; Total DSP Blocks                ; 27 / 87 ( 31 % )                                ;
-; Total HSSI RX PCSs              ; 0                                               ;
-; Total HSSI PMA RX Deserializers ; 0                                               ;
-; Total HSSI TX PCSs              ; 0                                               ;
-; Total HSSI PMA TX Serializers   ; 0                                               ;
-; Total PLLs                      ; 1 / 6 ( 17 % )                                  ;
-; Total DLLs                      ; 0 / 4 ( 0 % )                                   ;
-+---------------------------------+-------------------------------------------------+
++-------------------------------------------------------------------------------+
+; Flow Summary                                                                  ;
++---------------------------------+---------------------------------------------+
+; Flow Status                     ; Successful - Mon Nov 30 15:02:03 2026       ;
+; Quartus Prime Version           ; 18.1.0 Build 625 09/12/2018 SJ Lite Edition ;
+; Revision Name                   ; top                                         ;
+; Top-level Entity Name           ; top                                         ;
+; Family                          ; Cyclone V                                   ;
+; Device                          ; 5CSEMA5F31C6                                ;
+; Timing Models                   ; Final                                       ;
+; Logic utilization (in ALMs)     ; 21,973 / 32,070 ( 69 % )                    ;
+; Total registers                 ; 2002                                        ;
+; Total pins                      ; 84 / 457 ( 18 % )                           ;
+; Total virtual pins              ; 0                                           ;
+; Total block memory bits         ; 2,994,944 / 4,065,280 ( 74 % )              ;
+; Total DSP Blocks                ; 39 / 87 ( 45 % )                            ;
+; Total HSSI RX PCSs              ; 0                                           ;
+; Total HSSI PMA RX Deserializers ; 0                                           ;
+; Total HSSI TX PCSs              ; 0                                           ;
+; Total HSSI PMA TX Serializers   ; 0                                           ;
+; Total PLLs                      ; 1 / 6 ( 17 % )                              ;
+; Total DLLs                      ; 0 / 4 ( 0 % )                               ;
++---------------------------------+---------------------------------------------+
 
 
 +-----------------------------------------+
@@ -67,7 +67,7 @@ refer to the applicable agreement for further details.
 +-------------------+---------------------+
 ; Option            ; Setting             ;
 +-------------------+---------------------+
-; Start date & time ; 11/28/2026 16:16:53 ;
+; Start date & time ; 11/30/2026 12:41:50 ;
 ; Main task         ; Compilation         ;
 ; Revision Name     ; top                 ;
 +-------------------+---------------------+
@@ -78,7 +78,7 @@ refer to the applicable agreement for further details.
 +-------------------------------------+----------------------------------------+---------------+-------------+----------------+
 ; Assignment Name                     ; Value                                  ; Default Value ; Entity Name ; Section Id     ;
 +-------------------------------------+----------------------------------------+---------------+-------------+----------------+
-; COMPILER_SIGNATURE_ID               ; 93181000666643.179590061216340         ; --            ; --          ; --             ;
+; COMPILER_SIGNATURE_ID               ; 145862328460850.179606050927796        ; --            ; --          ; --             ;
 ; EDA_OUTPUT_DATA_FORMAT              ; Verilog Hdl                            ; --            ; --          ; eda_simulation ;
 ; EDA_SIMULATION_TOOL                 ; QuestaSim (Verilog)                    ; <None>        ; --          ; --             ;
 ; EDA_TIME_SCALE                      ; 1 ps                                   ; --            ; --          ; eda_simulation ;
@@ -98,12 +98,12 @@ refer to the applicable agreement for further details.
 +----------------------+--------------+-------------------------+---------------------+------------------------------------+
 ; Module Name          ; Elapsed Time ; Average Processors Used ; Peak Virtual Memory ; Total CPU Time (on all processors) ;
 +----------------------+--------------+-------------------------+---------------------+------------------------------------+
-; Analysis & Synthesis ; 00:08:45     ; 1.0                     ; 5328 MB             ; 00:03:11                           ;
-; Fitter               ; 00:13:20     ; 1.2                     ; 7393 MB             ; 00:32:14                           ;
-; Assembler            ; 00:00:36     ; 1.0                     ; 5159 MB             ; 00:00:23                           ;
-; Timing Analyzer      ; 00:01:05     ; 3.1                     ; 5735 MB             ; 00:01:57                           ;
-; EDA Netlist Writer   ; 00:01:00     ; 1.0                     ; 5093 MB             ; 00:00:27                           ;
-; Total                ; 00:24:46     ; --                      ; --                  ; 00:38:12                           ;
+; Analysis & Synthesis ; 01:56:04     ; 1.0                     ; 5232 MB             ; 00:06:15                           ;
+; Fitter               ; 00:18:43     ; 1.2                     ; 7006 MB             ; 00:33:03                           ;
+; Assembler            ; 00:01:27     ; 1.0                     ; 5115 MB             ; 00:01:09                           ;
+; Timing Analyzer      ; 00:02:31     ; 2.8                     ; 5624 MB             ; 00:06:00                           ;
+; EDA Netlist Writer   ; 00:00:48     ; 1.0                     ; 5064 MB             ; 00:00:47                           ;
+; Total                ; 02:19:33     ; --                      ; --                  ; 00:47:14                           ;
 +----------------------+--------------+-------------------------+---------------------+------------------------------------+
 
 
@@ -112,11 +112,11 @@ refer to the applicable agreement for further details.
 +----------------------+------------------+------------+------------+----------------+
 ; Module Name          ; Machine Hostname ; OS Name    ; OS Version ; Processor type ;
 +----------------------+------------------+------------+------------+----------------+
-; Analysis & Synthesis ; BA3135WS30       ; Windows 10 ; 10.0       ; x86_64         ;
-; Fitter               ; BA3135WS30       ; Windows 10 ; 10.0       ; x86_64         ;
-; Assembler            ; BA3135WS30       ; Windows 10 ; 10.0       ; x86_64         ;
-; Timing Analyzer      ; BA3135WS30       ; Windows 10 ; 10.0       ; x86_64         ;
-; EDA Netlist Writer   ; BA3135WS30       ; Windows 10 ; 10.0       ; x86_64         ;
+; Analysis & Synthesis ; DESKTOP-A761IN9  ; Windows 10 ; 10.0       ; x86_64         ;
+; Fitter               ; DESKTOP-A761IN9  ; Windows 10 ; 10.0       ; x86_64         ;
+; Assembler            ; DESKTOP-A761IN9  ; Windows 10 ; 10.0       ; x86_64         ;
+; Timing Analyzer      ; DESKTOP-A761IN9  ; Windows 10 ; 10.0       ; x86_64         ;
+; EDA Netlist Writer   ; DESKTOP-A761IN9  ; Windows 10 ; 10.0       ; x86_64         ;
 +----------------------+------------------+------------+------------+----------------+
 
 

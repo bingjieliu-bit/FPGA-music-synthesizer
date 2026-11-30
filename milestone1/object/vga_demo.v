@@ -74,43 +74,58 @@ module vga_demo (
     // Arbitration
     //================================================
 
-    always @(*) begin
 
-        note_enable   = 1'b0;
-        drum_enable   = 1'b0;
-        wave_enable   = 1'b0;
-        octave_enable = 1'b0;
+always @(*) begin
 
-        // Notes and drums have higher priority
-        if (note_pending || drum_pending ||
-            note_active || drum_active) begin
+    note_enable   = 1'b0;
+    drum_enable   = 1'b0;
+    wave_enable   = 1'b0;
+    octave_enable = 1'b0;
 
-            // If both are waiting, alternate turns
-            if (note_pending && drum_pending) begin
-                if (note_turn)
-                    note_enable = 1'b1;
-                else
-                    drum_enable = 1'b1;
-            end
-
-            // Only notes need drawing
-            else if (note_pending || note_active)
-                note_enable = 1'b1;
-
-            // Only drums need drawing
-            else if (drum_pending || drum_active)
-                drum_enable = 1'b1;
-        end
-
-        // Lower priority selection indicators
-        else if (wave_pending || wave_active) begin
-            wave_enable = 1'b1;
-        end
-
-        else if (octave_pending || octave_active) begin
-            octave_enable = 1'b1;
-        end
+    //================================================
+    // 1. ACTIVE SCAN MUST ALWAYS FINISH
+    //================================================
+    if (note_active) begin
+        note_enable = 1'b1;
     end
+
+    else if (drum_active) begin
+        drum_enable = 1'b1;
+    end
+
+    //================================================
+    // 2. Note / Drum pending arbitration
+    //================================================
+    else if (note_pending && drum_pending) begin
+        if (note_turn)
+            note_enable = 1'b1;
+        else
+            drum_enable = 1'b1;
+    end
+
+    else if (note_pending) begin
+        note_enable = 1'b1;
+    end
+
+    else if (drum_pending) begin
+        drum_enable = 1'b1;
+    end
+
+    //================================================
+    // 3. Waveform
+    //================================================
+    else if (wave_pending || wave_active) begin
+        wave_enable = 1'b1;
+    end
+
+    //================================================
+    // 4. Octave
+    //================================================
+    else if (octave_pending || octave_active) begin
+        octave_enable = 1'b1;
+    end
+
+end
 
     //================================================
     // Note drawing
@@ -415,14 +430,28 @@ module waveform_draw (Clock, Resetn, scan_enable, waveform, VGA_x,VGA_y,VGA_colo
 	reg [2:0] desired_selection;
 	
 		//reset 
-    always @(posedge Clock) begin
-    if (!Resetn)
-        desired_selection <= 3'b0;
-    else
-        desired_selection <= waveform+3'b001;
-    end
+	always @(posedge Clock) begin
+		 if (!Resetn) begin
+			  desired_selection <= 3'd0;
+		 end
+		 else begin
+			  case (waveform)
+					3'b000: desired_selection <= 3'd1; // Square
+					3'b001: desired_selection <= 3'd2; // Sine
+					3'b010: desired_selection <= 3'd3; // Triangle
+					3'b011: desired_selection <= 3'd4; // Saw
+					3'b100: desired_selection <= 3'd5; // Piano
+					3'b101: desired_selection <= 3'd6; // Guitar
 
-    
+					// No waveform selected
+					3'b110,
+					3'b111: desired_selection <= 3'd0;
+
+					default: desired_selection <= 3'd0;
+			  endcase
+		 end
+	end
+		 
 
     assign scan_pending = (displayed_selection != desired_selection);
 
@@ -449,7 +478,7 @@ module waveform_draw (Clock, Resetn, scan_enable, waveform, VGA_x,VGA_y,VGA_colo
             3'd4: begin selection_x=10'd472; selection_y=9'd28; end // Saw
             3'd5: begin selection_x=10'd426; selection_y=9'd118; scan_width=6'd22; scan_height=5'd22; selection_is_circle=1'b1; end // Piano
             3'd6: begin selection_x=10'd594; selection_y=9'd118; scan_width=6'd22; scan_height=5'd22; selection_is_circle=1'b1; end // Guitar
-            default: begin selection_x=10'd0; selection_y=9'd0;scan_width = 6'd0; scan_height = 5'd0;end
+            default: begin selection_x=10'd0; selection_y=9'd0;scan_width  = 6'd0;scan_height = 5'd0;end
         endcase
     end
 

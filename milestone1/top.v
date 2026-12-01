@@ -27,8 +27,11 @@ VGA_BLANK_N,
 
 	wire [119:0] freq_data; // 12 note * 10 bit
 	wire [11:0] active_note;
+	wire [1:0] octave;
 	wire [2:0] drum_trigger;
 	wire [2:0] drums_held;
+	wire [2:0] wave_selector;
+
 	input				AUD_ADCDAT;
 
 // Bidirectionals
@@ -53,8 +56,13 @@ output				FPGA_I2C_SCLK;
     output VGA_SYNC_N;
     output VGA_CLK;
 
-keyboard_to_frequency K0(CLOCK_50, KEY, SW[4:3], PS2_CLK, PS2_DAT,
-					LEDR, HEX0, HEX1, HEX2, HEX3, active_note, freq_data, drum_trigger,drums_held);
+keyboard_to_frequency K0(
+    CLOCK_50, KEY, PS2_CLK, PS2_DAT,
+    LEDR, HEX0, HEX1, HEX2, HEX3,
+    active_note, freq_data, drum_trigger,
+    drums_held, octave, wave_selector
+);
+
 audio A0(
 	// Inputs
 	CLOCK_50,
@@ -76,7 +84,7 @@ audio A0(
 	AUD_DACDAT,
 
 	FPGA_I2C_SCLK,
-	SW[2:0],
+	wave_selector,
 	freq_data
 );
 
@@ -85,9 +93,10 @@ vga_demo V0(
 		CLOCK_50,
     KEY[0],
     active_note,
-    SW[2:0],
-	 SW[4:3],
+    wave_selector,
+	 octave,
 	 drums_held,
+
 
    VGA_R,
  VGA_G,

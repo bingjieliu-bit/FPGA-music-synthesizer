@@ -1,0 +1,14 @@
+[33m075d878[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m HEAD@{0}: pull origin main: Fast-forward
+[33mff9c3eb[m[33m ([m[1;31morigin/drums[m[33m, [m[1;32mdrums[m[33m)[m HEAD@{1}: reset: moving to HEAD
+[33mff9c3eb[m[33m ([m[1;31morigin/drums[m[33m, [m[1;32mdrums[m[33m)[m refs/remotes/origin/main@{0}: update by push
+[33mff9c3eb[m[33m ([m[1;31morigin/drums[m[33m, [m[1;32mdrums[m[33m)[m refs/heads/main@{0}: merge drums: Fast-forward
+[33mff9c3eb[m[33m ([m[1;31morigin/drums[m[33m, [m[1;32mdrums[m[33m)[m HEAD@{2}: merge drums: Fast-forward
+[33mb48f6e6[m HEAD@{3}: checkout: moving from drums to main
+[33mff9c3eb[m[33m ([m[1;31morigin/drums[m[33m, [m[1;32mdrums[m[33m)[m refs/remotes/origin/drums@{0}: update by push
+[33mff9c3eb[m[33m ([m[1;31morigin/drums[m[33m, [m[1;32mdrums[m[33m)[m refs/heads/drums@{0}: commit: Add drum sample playback and merged
+[33mff9c3eb[m[33m ([m[1;31morigin/drums[m[33m, [m[1;32mdrums[m[33m)[m HEAD@{4}: commit: Add drum sample playback and merged
+[33mb48f6e6[m refs/heads/drums@{1}: branch: Created from HEAD
+[33mb48f6e6[m HEAD@{5}: checkout: moving from main to drums
+[33mb48f6e6[m refs/heads/main@{1}: clone: from https://github.com/bingjieliu-bit/FPGA-music-synthesizer.git
+[33mb48f6e6[m refs/remotes/origin/HEAD@{0}: clone: from https://github.com/bingjieliu-bit/FPGA-music-synthesizer.git
+[33mb48f6e6[m HEAD@{6}: clone: from https://github.com/bingjieliu-bit/FPGA-music-synthesizer.git

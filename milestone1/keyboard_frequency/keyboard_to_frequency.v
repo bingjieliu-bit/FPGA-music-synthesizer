@@ -1,15 +1,21 @@
+module keyboard_to_frequency(
+    CLOCK_50, KEY, PS2_CLK, PS2_DAT,
+    LEDR, HEX0, HEX1, HEX2, HEX3,
+    notes_active, freq_data, drum_trigger,
+    drums_held, octave, wave_selector
+);
 
-module keyboard_to_frequency( CLOCK_50, KEY, octave_select, PS2_CLK, PS2_DAT,
-					LEDR, HEX0, HEX1, HEX2, HEX3, notes_active,freq_data, drum_trigger, drums_held);
 	input CLOCK_50;
 	input [0:0] KEY;
-	input [1:0] octave_select;
+	//input [1:0] octave_select;
 	
 	inout PS2_CLK;
 	inout PS2_DAT;
 	
 	output [6:0] HEX0, HEX1, HEX2, HEX3;
 	output [9:0] LEDR;
+	output [2:0] wave_selector;
+	output [1:0] octave;
 
 	wire [7:0] received_data;
 	wire received_data_en;
@@ -39,10 +45,12 @@ module keyboard_to_frequency( CLOCK_50, KEY, octave_select, PS2_CLK, PS2_DAT,
 		received_data_en,
 		notes_active,
 		drum_trigger,
-		drums_held);
+		drums_held,
+		octave,
+		wave_selector);
 
 	notes_to_frequency frequencies (
-		notes_active, octave_select ,freq_data
+		notes_active, octave ,freq_data
 	);
 
 	// Turn on LEDs for pressed keys
@@ -99,7 +107,13 @@ endmodule
 
 
 
-module keyboard_to_notes (clk, reset, key_data, new_key, notes_active, drum_trigger,drums_held);
+
+module keyboard_to_notes (
+    clk, reset, key_data, new_key,
+    notes_active, drum_trigger, drums_held,
+    octave, wave_selector
+);
+
     input clk;
     input reset;
     input [7:0] key_data;
@@ -107,76 +121,120 @@ module keyboard_to_notes (clk, reset, key_data, new_key, notes_active, drum_trig
 
     output reg [11:0] notes_active;
     output reg [2:0] drum_trigger;
-	 
-	 output reg [2:0] drums_held;
+    output reg [1:0] octave;
+    output reg [2:0] wave_selector;
+    output reg [2:0] drums_held;
+
+    reg extended_key;
     reg key_released;
 
     always @(posedge clk) begin
         if (reset) begin
             notes_active <= 12'b0;
             drum_trigger <= 3'b000;
-				drums_held <= 3'b000;
-            key_released <= 0;
+            drums_held <= 3'b000;
+            key_released <= 1'b0;
+            extended_key <= 1'b0;
+            octave <= 2'b01;
+            wave_selector <= 3'b000;
         end
-
         else begin
-            // Clear drum triggers every clock cycle
             drum_trigger <= 3'b000;
 
             if (new_key) begin
 
-                // F0 means the next key is being released
-                if (key_data == 8'hF0)
-                    key_released <= 1;
+                if (key_data == 8'hE0) begin
+                    extended_key <= 1'b1;
+                end
+
+                else if (key_data == 8'hF0) begin
+                    key_released <= 1'b1;
+                end
 
                 else begin
+					 
+					 if (!key_released) begin
+
+							 // RIGHT SHIFT: Next waveform
+							 if (!extended_key && key_data == 8'h59) begin
+								  if (wave_selector == 3'd5)
+										wave_selector <= 3'd0;
+								  else
+										wave_selector <= wave_selector + 1'b1;
+							 end
+
+							 // RIGHT CTRL: Previous waveform
+							 else if (extended_key && key_data == 8'h14) begin
+								  if (wave_selector == 3'd0)
+										wave_selector <= 3'd5;
+								  else
+										wave_selector <= wave_selector - 1'b1;
+							 end
+
+							 // LEFT SHIFT: Octave up
+							 else if (!extended_key && key_data == 8'h12) begin
+								  if (octave < 2)
+										octave <= octave + 1'b1;
+							 end
+
+							 // LEFT CTRL: Octave down
+							 else if (!extended_key && key_data == 8'h14) begin
+								  if (octave > 0)
+										octave <= octave - 1'b1;
+							 end
+						 end
+
                     // Piano keys
                     case (key_data)
-							  8'h1C: notes_active[0]  <= ~key_released; // A = C
-							  8'h1D: notes_active[1]  <= ~key_released; // W = C#
-							  8'h1B: notes_active[2]  <= ~key_released; // S = D
-							  8'h24: notes_active[3]  <= ~key_released; // E = D#
-							  8'h23: notes_active[4]  <= ~key_released; // D = E
-							  8'h2B: notes_active[5]  <= ~key_released; // F = F
-							  8'h2C: notes_active[6]  <= ~key_released; // T = F#
-							  8'h34: notes_active[7]  <= ~key_released; // G = G
-							  8'h35: notes_active[8]  <= ~key_released; // Y = G#
-							  8'h33: notes_active[9]  <= ~key_released; // H = A
-							  8'h3C: notes_active[10] <= ~key_released; // U = A#
-							  8'h3B: notes_active[11] <= ~key_released; // J = B
-							default: ;//Nothing
-						endcase
-						
-						//Drum Keys
-						case (key_data)
-							 8'h16: begin // 1 = Kick
-								  if (!key_released && !drums_held[0])
-										drum_trigger[0] <= 1'b1;
-								  drums_held[0] <= ~key_released;
-							 end
+                        8'h1C: notes_active[0]  <= ~key_released;
+                        8'h1D: notes_active[1]  <= ~key_released;
+                        8'h1B: notes_active[2]  <= ~key_released;
+                        8'h24: notes_active[3]  <= ~key_released;
+                        8'h23: notes_active[4]  <= ~key_released;
+                        8'h2B: notes_active[5]  <= ~key_released;
+                        8'h2C: notes_active[6]  <= ~key_released;
+                        8'h34: notes_active[7]  <= ~key_released;
+                        8'h35: notes_active[8]  <= ~key_released;
+                        8'h33: notes_active[9]  <= ~key_released;
+                        8'h3C: notes_active[10] <= ~key_released;
+                        8'h3B: notes_active[11] <= ~key_released;
+                        default: ;
+                    endcase
 
-							 8'h1E: begin // 2 = Snare
-								  if (!key_released && !drums_held[1])
-										drum_trigger[1] <= 1'b1;
-								  drums_held[1] <= ~key_released;
-							 end
+                    // Drum keys
+                    case (key_data)
 
-							 8'h26: begin // 3 = Hi-hat
-								  if (!key_released && !drums_held[2])
-										drum_trigger[2] <= 1'b1;
-								  drums_held[2] <= ~key_released;
-							 end
+                        8'h16: begin
+                            if (!key_released && !drums_held[0])
+                                drum_trigger[0] <= 1'b1;
+                            drums_held[0] <= ~key_released;
+                        end
 
-							 default: ;
-						endcase	
+                        8'h1E: begin
+                            if (!key_released && !drums_held[1])
+                                drum_trigger[1] <= 1'b1;
+                            drums_held[1] <= ~key_released;
+                        end
 
-						key_released <= 0;
-						end
+                        8'h26: begin
+                            if (!key_released && !drums_held[2])
+                                drum_trigger[2] <= 1'b1;
+                            drums_held[2] <= ~key_released;
+                        end
+
+                        default: ;
+                    endcase
+
+                    key_released <= 1'b0;
+                    extended_key <= 1'b0;
+
+                end
             end
         end
     end
 
 endmodule
+
 
 
 
@@ -203,17 +261,17 @@ module notes_to_frequency (notes_active, octave, frequencies);
 		 base_freq[10] = 466; // A#4 = 466.16 Hz
 		 base_freq[11] = 494; // B4  = 493.88 Hz
 
-	for (i = 0; i < 12; i = i + 1) begin
-		if (!notes_active[i])
-			frequencies[i*10 +: 10] = 10'd0;
-		else if (octave == 2'b10)
-			frequencies[i*10 +: 10] = base_freq[i] << 1; //Double freq when SW3 = 1
-		else if (octave == 2'b01)
-			frequencies[i*10 +: 10] = base_freq[i] >> 1;//Half freq when SW2 = 1
-		else
-			frequencies[i*10 +: 10] = base_freq[i];
+		for (i = 0; i < 12; i = i + 1) begin
+			if (!notes_active[i])
+				frequencies[i*10 +: 10] = 10'd0;
+			else if (octave == 2'b10)
+				frequencies[i*10 +: 10] = base_freq[i] << 1; //Double freq when SW3 = 1
+			else if (octave == 2'b00)
+				frequencies[i*10 +: 10] = base_freq[i] >> 1;//Half freq when SW2 = 1
+			else
+				frequencies[i*10 +: 10] = base_freq[i];
+			end
 		end
-	end
 
 endmodule
 
@@ -277,5 +335,3 @@ module seg7_display_hex(x, h);
     end
 
 endmodule
-
-

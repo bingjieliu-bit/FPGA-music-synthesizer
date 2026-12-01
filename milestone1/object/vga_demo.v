@@ -298,12 +298,12 @@ module octave_draw(Clock, Resetn, scan_enable, octave, VGA_x, VGA_y, VGA_color, 
         scan_height = 5'd20;
 
         case (scan_id)
-            2'b01: begin
+            2'b00: begin
                 selection_x = 10'd342;  // Octave 3
                 selection_y = 9'd206;
             end
 
-            2'b00: begin
+            2'b01: begin
                 selection_x = 10'd452;  // Octave 4
                 selection_y = 9'd206;
             end
@@ -472,10 +472,10 @@ module waveform_draw (Clock, Resetn, scan_enable, waveform, VGA_x,VGA_y,VGA_colo
         scan_height = 5'd10;
         selection_is_circle = 1'b0;
         case (scan_id)
-            3'd1: begin selection_x=10'd390; selection_y=9'd28; end // Square
-            3'd2: begin selection_x=10'd308; selection_y=9'd28; end // Sine
-            3'd3: begin selection_x=10'd554; selection_y=9'd28; end // Triangle
-            3'd4: begin selection_x=10'd472; selection_y=9'd28; end // Saw
+            3'd2: begin selection_x=10'd390; selection_y=9'd28; end // Square
+            3'd1: begin selection_x=10'd308; selection_y=9'd28; end // Sine
+            3'd4: begin selection_x=10'd554; selection_y=9'd28; end // Triangle
+            3'd3: begin selection_x=10'd472; selection_y=9'd28; end // Saw
             3'd5: begin selection_x=10'd426; selection_y=9'd118; scan_width=6'd22; scan_height=5'd22; selection_is_circle=1'b1; end // Piano
             3'd6: begin selection_x=10'd594; selection_y=9'd118; scan_width=6'd22; scan_height=5'd22; selection_is_circle=1'b1; end // Guitar
             default: begin selection_x=10'd0; selection_y=9'd0;scan_width  = 6'd0;scan_height = 5'd0;end

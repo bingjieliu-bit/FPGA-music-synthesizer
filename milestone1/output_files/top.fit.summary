@@ -1,31 +1,17 @@
-<<<<<<< HEAD
-Fitter Status : Successful - Mon Nov 30 16:17:37 2026
-Quartus Prime Version : 18.1.0 Build 625 09/12/2018 SJ Standard Edition
-=======
-Fitter Status : Successful - Mon Nov 30 14:56:47 2026
-Quartus Prime Version : 18.1.0 Build 625 09/12/2018 SJ Lite Edition
->>>>>>> 44d751e72db3d549a06cf40c879edd0e5a61c943
+Fitter Status : Successful - Tue Dec  1 17:44:50 2026
+Quartus Prime Version : 23.1std.0 Build 991 11/28/2023 SC Lite Edition
 Revision Name : top
 Top-level Entity Name : top
 Family : Cyclone V
 Device : 5CSEMA5F31C6
 Timing Models : Final
-<<<<<<< HEAD
-Logic utilization (in ALMs) : 25,201 / 32,070 ( 79 % )
-Total registers : 4551
-=======
-Logic utilization (in ALMs) : 21,973 / 32,070 ( 69 % )
-Total registers : 2002
->>>>>>> 44d751e72db3d549a06cf40c879edd0e5a61c943
+Logic utilization (in ALMs) : 25,194 / 32,070 ( 79 % )
+Total registers : 4750
 Total pins : 84 / 457 ( 18 % )
 Total virtual pins : 0
 Total block memory bits : 2,994,944 / 4,065,280 ( 74 % )
 Total RAM Blocks : 367 / 397 ( 92 % )
-<<<<<<< HEAD
 Total DSP Blocks : 51 / 87 ( 59 % )
-=======
-Total DSP Blocks : 39 / 87 ( 45 % )
->>>>>>> 44d751e72db3d549a06cf40c879edd0e5a61c943
 Total HSSI RX PCSs : 0
 Total HSSI PMA RX Deserializers : 0
 Total HSSI TX PCSs : 0

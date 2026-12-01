@@ -56,36 +56,38 @@ module testbench;
         sample_tick = (counter == 4'd9);
     end
 
-    initial begin
-        CLOCK_50 = 0;
-        reset = 1;
-        drum_trigger = 3'b000;
+    
+initial begin
+    CLOCK_50 = 0;
+    reset = 1;
+    drum_trigger = 3'b000;
 
-        #100;
-        reset = 0;
+    #100;
+    reset = 0;
 
-        // Trigger kick
-        #100;
-        drum_trigger[0] = 1;
-        #20;
-        drum_trigger[0] = 0;
+    // Kick at 0.2 ms
+    #199900;
+    drum_trigger = 3'b001;
+    #20;
+    drum_trigger = 3'b000;
 
-        // Trigger snare
-        #1000;
-        drum_trigger[1] = 1;
-        #20;
-        drum_trigger[1] = 0;
+    // Snare at 1.2 ms
+    #999980;
+    drum_trigger = 3'b010;
+    #20;
+    drum_trigger = 3'b000;
 
-        // Trigger hi-hat
-        #1000;
-        drum_trigger[2] = 1;
-        #20;
-        drum_trigger[2] = 0;
+    // Wait until both drums finish
+    // All three at 8 ms
+    #6799980;
+    drum_trigger = 3'b111;
+    #20;
+    drum_trigger = 3'b000;
 
-        // Allow samples to play
-        #5000000;
+    // Allow all three to finish
+    #5000000;
 
-        $stop;
-    end
+    $stop;
+end
 
 endmodule
